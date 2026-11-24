@@ -1,5 +1,7 @@
 # PC 스마트 리모컨 프로젝트 with Joy-Con
 
+<img width="768" height="576" alt="switch1_joycon_handdrawn_1795500140420" src="https://github.com/user-attachments/assets/c48c55e7-713c-4cfd-a508-c106af6192ec" />
+
 데스크탑 PC에서 편하게 쓸 무선 입력 장치를 찾던 중, 추가 장비를 구매하는 대신 집에 있던 **닌텐도 스위치 조이콘(Joy-Con)**을 범용 마우스 겸 리모컨으로 활용해보고자 시작된 토이 프로젝트입니다.
 
 - **시작 배경**: 프로콘과 마찬가지로 조이콘 역시 블루투스를 통해 PC 연결 및 입력 제어가 가능하므로, 마우스 기능을 충분히 대체할 수 있을 것으로 판단
@@ -43,6 +45,9 @@
 ---
 
 ## 4. 좌/우 조이콘 개별 사용 키 매핑표 (기본 하이브리드 모드 기준)
+
+<img width="906" height="679" alt="switch1_joycon_high_angle_both_front_base_1795502537105" src="https://github.com/user-attachments/assets/4a8c904c-c2e6-406e-b5cb-6211588c83b5" />
+
 
 왼손 조이콘(`Joy-Con (L)`)을 들든 오른손 조이콘(`Joy-Con (R)`)을 들든 **동일한 손가락 위치에서 똑같은 마우스/미디어 기능**이 작동하도록 설계되어 있습니다.
 > ※ 실제 하드웨어 구조상 측면 레일 위쪽 버튼은 **좌측 조이콘이 `LSL`**, **우측 조이콘이 `RSR`**이며, 레일 아래쪽 버튼은 **좌측 조이콘이 `LSR`**, **우측 조이콘이 `RSL`**입니다.
