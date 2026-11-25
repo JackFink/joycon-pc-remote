@@ -1,5 +1,6 @@
-# PC 스마트 리모컨 프로젝트 with Joy-Con
 
+# PC 스마트 리모컨 프로젝트 with Joy-Con
+<img width="1032" height="774" alt="switch1_joycon_exercise_bike_pc_handdrawn_fixed_1795575822633" src="https://github.com/user-attachments/assets/3c659621-6698-4eec-b707-719cfcc8c680" />
 <img width="768" height="576" alt="switch1_joycon_handdrawn_1795500140420" src="https://github.com/user-attachments/assets/c48c55e7-713c-4cfd-a508-c106af6192ec" />
 
 데스크탑 PC에서 편하게 쓸 무선 입력 장치를 찾던 중, 추가 장비를 구매하는 대신 집에 있던 **닌텐도 스위치 조이콘(Joy-Con)**을 범용 마우스 겸 리모컨으로 활용해보고자 시작된 토이 프로젝트입니다.
