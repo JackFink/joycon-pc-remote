@@ -118,36 +118,36 @@
 ## 6. 프로젝트 폴더 구조 (File Tree) 및 구성 파일 안내
 
 ```text
-📦 조이콘(Joy-Con) 마우스 변환 프로젝트
-├── 🚀 조이콘_마우스_실행.bat                    # [모드 1] 기본 하이브리드 마우스 즉시 실행 런처
-├── 🚀 모드2_자이로포인터_스틱스크롤_실행.bat    # [모드 2] 자이로 포인터 + 스틱 스크롤 실행 런처
-├── 🚀 모드3_스틱전용_마우스_실행.bat            # [모드 3] 자이로 OFF 순수 스틱 마우스 실행 런처
+조이콘(Joy-Con) 마우스 변환 프로젝트
+├── 조이콘_마우스_실행.bat                    # [모드 1] 기본 하이브리드 마우스 즉시 실행 런처
+├── 모드2_자이로포인터_스틱스크롤_실행.bat    # [모드 2] 자이로 포인터 + 스틱 스크롤 실행 런처
+├── 모드3_스틱전용_마우스_실행.bat            # [모드 3] 자이로 OFF 순수 스틱 마우스 실행 런처
 │
-├── 🎨 조이콘_버튼_커스텀_GUI.html               # [추천] 공식 사양 디자인 기반 HTML 버튼/감도 커스텀 GUI
-├── 🎨 joycon-preview.html                       # 닌텐도 공식 사양 기준 Joy-Con (L)/(R) 버튼 1:1 매칭 프리뷰
-├── 🖥️ 조이콘_버튼_커스텀_GUI.exe                # Windows 네이티브 버튼 커스텀 GUI 실행 파일
-├── 📄 JoyConCustomGUI.cs                        # 네이티브 커스텀 GUI C# 원본 소스 코드
+├── 조이콘_버튼_커스텀_GUI.html               # [추천] 공식 사양 디자인 기반 HTML 버튼/감도 커스텀 GUI
+├── joycon-preview.html                       # 닌텐도 공식 사양 기준 Joy-Con (L)/(R) 버튼 1:1 매칭 프리뷰
+├── 조이콘_버튼_커스텀_GUI.exe                # Windows 네이티브 버튼 커스텀 GUI 실행 파일
+├── JoyConCustomGUI.cs                        # 네이티브 커스텀 GUI C# 원본 소스 코드
 │
-├── 📂 JoyShockMapper/
-│   └── 📂 JoyShockMapper_SDL2_x64/              # 핵심 실행 엔진 폴더 (필수 파일만 유지)
-│       ├── ⚙️ JoyShockMapper.exe                # 오픈소스 컨트롤러 매핑 메인 엔진 (v3.6.1)
-│       ├── 🔧 SDL2.dll                          # 스틱 좌측 상단 쏠림 버그가 패치된 SDL2 통신 라이브러리
-│       ├── 📝 OnStartup.txt                     # 프로그램 시작 시 자동 로드할 프로필 경로 지정 파일
-│       ├── 📝 OnReset.txt                       # RESET_MAPPINGS 시 적용되는 기본 캘리브레이션 설정
-│       └── 📂 GyroConfigs/                      # 조이콘 마우스 모드별 설정집(대본) 보관 폴더
-│           ├── 📄 JoyCon_Individual_Hybrid.txt      # [프로필 1] 스틱 + 정밀 자이로 하이브리드 설정
-│           ├── 📄 JoyCon_Individual_GyroScroll.txt  # [프로필 2] 자이로 포인터 + 스틱 스크롤 설정
-│           └── 📄 JoyCon_Individual_StickOnly.txt   # [프로필 3] 자이로 OFF 순수 스틱 마우스 설정
+├── JoyShockMapper/
+│   └── JoyShockMapper_SDL2_x64/              # 핵심 실행 엔진 폴더 (필수 파일만 유지)
+│       ├── JoyShockMapper.exe                # 오픈소스 컨트롤러 매핑 메인 엔진 (v3.6.1)
+│       ├── SDL2.dll                          # 스틱 좌측 상단 쏠림 버그가 패치된 SDL2 통신 라이브러리
+│       ├── OnStartup.txt                     # 프로그램 시작 시 자동 로드할 프로필 경로 지정 파일
+│       ├── OnReset.txt                       # RESET_MAPPINGS 시 적용되는 기본 캘리브레이션 설정
+│       └── GyroConfigs/                      # 조이콘 마우스 모드별 설정집(대본) 보관 폴더
+│           ├── JoyCon_Individual_Hybrid.txt      # [프로필 1] 스틱 + 정밀 자이로 하이브리드 설정
+│           ├── JoyCon_Individual_GyroScroll.txt  # [프로필 2] 자이로 포인터 + 스틱 스크롤 설정
+│           └── JoyCon_Individual_StickOnly.txt   # [프로필 3] 자이로 OFF 순수 스틱 마우스 설정
 │
-├── 📂 trash/                                    # 실행에 불필요하여 분리 보관된 원본 부속/샘플 파일들
-│   ├── 🔧 SDL2.dll.bak                          # 패치 전 순정 SDL2.dll 백업본
-│   ├── 📄 LICENSE.md / README.md                # JoyShockMapper 영문 라이선스 및 원본 설명서
-│   ├── 📂 AutoLoad/                             # 미사용 자동 로드 안내 폴더
-│   └── 📂 GyroConfigs/                          # 미사용 타 컨트롤러(PS4, Xbox 등) 기본 샘플 설정들
+├── trash/                                    # 실행에 불필요하여 분리 보관된 원본 부속/샘플 파일들
+│   ├── SDL2.dll.bak                          # 패치 전 순정 SDL2.dll 백업본
+│   ├── LICENSE.md / README.md                # JoyShockMapper 영문 라이선스 및 원본 설명서
+│   ├── AutoLoad/                             # 미사용 자동 로드 안내 폴더
+│   └── GyroConfigs/                          # 미사용 타 컨트롤러(PS4, Xbox 등) 기본 샘플 설정들
 │
-├── 🛠️ setup_joyshockmapper.ps1                  # JoyShockMapper 릴리스 다운로드/초기화 스크립트
-├── 📦 JoyShockMapper.zip                        # JoyShockMapper_SDL2_x64 원본 압축 아카이브
-└── 📖 readme.md                                 # 프로젝트 통합 문서 (현재 파일)
+├── setup_joyshockmapper.ps1                  # JoyShockMapper 릴리스 다운로드/초기화 스크립트
+├── JoyShockMapper.zip                        # JoyShockMapper_SDL2_x64 원본 압축 아카이브
+└── readme.md                                 # 프로젝트 통합 문서 (현재 파일)
 ```
 
 ### 주요 구성 파일 상세 설명
