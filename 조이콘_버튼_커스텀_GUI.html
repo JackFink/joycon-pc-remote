@@ -3,684 +3,1850 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>스위치 1 조이콘 마우스 - 버튼 커스텀 GUI (공식 사양 매칭 버전)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <title>스위치 1 조이콘 PC 리모컨 - 버튼 커스텀 GUI</title>
   <style>
     :root {
       --background: #0f172a;
       --foreground: #f8fafc;
       --card: #1e293b;
-      --card-foreground: #f8fafc;
+      --content: #162032;
       --primary: #38bdf8;
       --primary-foreground: #0f172a;
       --secondary: #334155;
       --secondary-foreground: #f1f5f9;
-      --muted: #1e293b;
       --muted-foreground: #94a3b8;
       --border: #334155;
-    }
-    body {
-      background-color: var(--background);
-      color: var(--foreground);
-      font-family: "Malgun Gothic", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --warning: #f59e0b;
+      --danger: #e11d48;
+      --success: #10b981;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
 
-    /* Realistic Joy-Con (L)/(R) CSS matched to Nintendo official specs */
-    .controller-wrap {
+    html[data-theme="light"] {
+      --background: #f1f5f9;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #1e293b;
+      --muted-foreground: #475569;
+      --border: #cbd5e1;
+      --warning: #d97706;
+      --danger: #e11d48;
+      --success: #059669;
+      --shadow-card: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: "Malgun Gothic", "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, select, input, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    .app-shell {
+      max-width: 1340px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* 1. Header */
+    .topbar {
       display: flex;
-      gap: 26px;
-      position: relative;
-      padding-top: 18px;
-      justify-content: center;
-      user-select: none;
-    }
-    .joycon-unit {
-      position: relative;
-      width: 96px;
-    }
-    .zr-zl-trigger {
-      position: absolute;
-      top: -13px;
-      width: 42px;
-      height: 14px;
-      background: #17191b;
-      border: 1px solid #0f1113;
-      color: #cbd5e1;
-      font-size: 9px;
-      font-weight: 800;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
-      z-index: 1;
-      transition: all 0.15s ease;
-    }
-    .left-unit .zr-zl-trigger {
-      left: 12px;
-      border-radius: 9px 5px 0 0;
-    }
-    .right-unit .zr-zl-trigger {
-      right: 12px;
-      border-radius: 5px 9px 0 0;
-    }
-    .shoulder {
-      position: absolute;
-      top: -4px;
-      width: 58px;
-      height: 17px;
-      background: #25282b;
-      border: 1px solid #141618;
-      color: #e2e8f0;
-      font-size: 9px;
-      font-weight: 800;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding-top: 1px;
-      cursor: pointer;
-      z-index: 2;
-      transition: all 0.15s ease;
-    }
-    .left-unit .shoulder {
-      left: 4px;
-      border-radius: 24px 8px 0 0;
-    }
-    .right-unit .shoulder {
-      right: 4px;
-      border-radius: 8px 24px 0 0;
-    }
-    .joycon {
-      position: relative;
-      width: 96px;
-      height: 282px;
-      background: #55595d;
-      border: 1.5px solid #202326;
-      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.15), inset 0 -3px 6px rgba(0, 0, 0, 0.28);
-      z-index: 3;
-    }
-    .joycon.left {
-      border-radius: 34px 8px 8px 34px;
-    }
-    .joycon.right {
-      border-radius: 8px 34px 34px 8px;
-    }
-    .rail-bar {
-      position: absolute;
-      top: 12px;
-      bottom: 12px;
-      width: 9px;
-      background: #17191b;
-      border: 1px solid #0f1113;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      padding: 18px 0;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--content);
+      border-bottom: 1px solid var(--border);
     }
-    .joycon.left .rail-bar {
-      right: -8px;
-      border-radius: 0 4px 4px 0;
-    }
-    .joycon.right .rail-bar {
-      left: -8px;
-      border-radius: 4px 0 0 4px;
-    }
-    .rail-btn {
-      width: 7px;
-      height: 26px;
-      background: #2b2f33;
-      border: 1px solid #111315;
-      border-radius: 2px;
-      cursor: pointer;
-      position: relative;
-      transition: all 0.15s ease;
-    }
-    .joycon.left .rail-btn {
-      right: -3px;
-    }
-    .joycon.right .rail-btn {
-      left: -3px;
-    }
-    .rail-center {
+
+    .brand-area {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 3px;
+      gap: 4px;
+      min-width: 0;
     }
-    .player-leds {
+
+    .title-row {
       display: flex;
-      flex-direction: column;
-      gap: 2.5px;
-    }
-    .player-leds i {
-      display: block;
-      width: 3px;
-      height: 3px;
-      background: #64748b;
-      border-radius: 1px;
-    }
-    .player-leds i.on {
-      background: #4ade80;
-      box-shadow: 0 0 4px #4ade80;
-    }
-    .sync-btn {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: #25282b;
-      border: 1px solid #090a0b;
-      margin-top: 2px;
-    }
-    .minus {
-      position: absolute;
-      top: 25px;
-      right: 13px;
-      width: 14px;
-      height: 5px;
-      background: #202326;
-      border: 1px solid #101214;
-      border-radius: 1.5px;
-      cursor: pointer;
-      z-index: 4;
-      transition: all 0.15s ease;
-    }
-    .plus {
-      position: absolute;
-      top: 20px;
-      left: 13px;
-      width: 14px;
-      height: 14px;
-      cursor: pointer;
-      z-index: 4;
-      transition: all 0.15s ease;
-    }
-    .plus::before,
-    .plus::after {
-      content: "";
-      position: absolute;
-      background: #202326;
-      border: 1px solid #101214;
-      border-radius: 1.5px;
-    }
-    .plus::before {
-      top: 4.5px;
-      left: 0;
-      width: 14px;
-      height: 5px;
-    }
-    .plus::after {
-      top: 0;
-      left: 4.5px;
-      width: 5px;
-      height: 14px;
-    }
-    .stick {
-      position: absolute;
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #2b2e31, #17191b 75%);
-      border: 3px solid #202326;
-      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45), 0 0 0 2px #393c3f;
-      z-index: 4;
-      cursor: pointer;
-      display: flex;
-      justify-content: center;
       align-items: center;
-      color: rgba(255, 255, 255, 0.75);
-      font-size: 9px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .title-row h1 {
+      margin: 0;
+      font-size: 17px;
       font-weight: 700;
-      transition: all 0.15s ease;
+      letter-spacing: -0.02em;
+      color: var(--foreground);
     }
-    .stick::after {
-      content: "";
-      position: absolute;
-      inset: 4px;
-      border-radius: 50%;
-      border: 1px solid #383b3e;
-      pointer-events: none;
-    }
-    .joycon.left .stick {
-      top: 54px;
-      left: 23px;
-    }
-    .joycon.right .stick {
-      top: 138px;
-      left: 23px;
-    }
-    .dpad {
-      position: absolute;
-      top: 130px;
-      left: 16px;
-      width: 56px;
-      height: 56px;
-      z-index: 4;
-    }
-    .abxy {
-      position: absolute;
-      top: 46px;
-      left: 16px;
-      width: 56px;
-      height: 56px;
-      z-index: 4;
-    }
-    .dpad .btn-circle,
-    .abxy .btn-circle {
-      position: absolute;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #202326;
-      border: 1px solid #101214;
-      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
-      color: #e2e8f0;
-      font-size: 8.5px;
-      font-weight: 800;
-      display: flex;
-      justify-content: center;
+
+    .file-pill {
+      display: inline-flex;
       align-items: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
     }
-    .dpad .up, .abxy .x { top: 0; left: 19px; }
-    .dpad .down, .abxy .b { bottom: 0; left: 19px; }
-    .dpad .left-key, .abxy .y { top: 19px; left: 0; }
-    .dpad .right-key, .abxy .a { top: 19px; right: 0; }
-    .capture {
-      position: absolute;
-      top: 208px;
-      right: 16px;
-      width: 15px;
-      height: 15px;
-      border-radius: 3px;
-      background: #202326;
-      border: 1px solid #101214;
+
+    .dirty-dot {
+      display: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+
+    .file-pill.is-dirty .dirty-dot {
+      display: inline-block;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .topbar-actions {
       display: flex;
-      justify-content: center;
       align-items: center;
-      cursor: pointer;
-      z-index: 4;
-      transition: all 0.15s ease;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    .capture::after {
-      content: "";
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+      border-color: var(--primary);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #10b981;
+      color: #052e16;
+      border-color: #059669;
+      font-weight: 700;
+    }
+
+    .btn-danger {
+      background: #e11d48;
+      color: #ffffff;
+      border-color: #be123c;
+      font-weight: 700;
+    }
+
+    .btn-accent {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    /* 2. Profile & Engine Control Bar */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+      background: var(--background);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .profile-switcher {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 3px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .profile-tab {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--muted-foreground);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .profile-tab:hover {
+      color: var(--foreground);
+    }
+
+    .profile-tab.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font-weight: 700;
+    }
+
+    .engine-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .bridge-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+    }
+
+    .bridge-badge.online {
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .engine-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--foreground);
+    }
+
+    .status-indicator {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #17191b;
-      border: 1px solid #2d3135;
+      background: var(--muted-foreground);
+      flex-shrink: 0;
     }
-    .home {
-      position: absolute;
-      top: 206px;
-      left: 15px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #202326;
-      border: 2px solid #8c9196;
+
+    .engine-status.running .status-indicator {
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    }
+
+    /* 3. Workspace 2-Column Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(490px, 53%) minmax(420px, 47%);
+      align-items: stretch;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left Pane: Hardware Stage */
+    .stage-pane {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 14px;
+      background: var(--background);
+      border-right: 1px solid var(--border);
+    }
+
+    @media (max-width: 980px) {
+      .stage-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--muted-foreground);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .segmented button.active {
+      background: var(--secondary);
+      color: var(--foreground);
+    }
+
+    .mirror-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .mirror-toggle input {
+      accent-color: var(--primary);
+      margin: 0;
+      cursor: pointer;
+    }
+
+    /* Flanking Diagram + Callouts */
+    .diagram-stage {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+    }
+
+    @media (max-width: 600px) {
+      .diagram-stage {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    .callout-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .callout-col.left {
+      align-items: flex-end;
+    }
+
+    .callout-col.right {
+      align-items: flex-start;
+    }
+
+    @media (max-width: 600px) {
+      .callout-col.left,
+      .callout-col.right {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+      }
+    }
+
+    .callout-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 100%;
+      padding: 4px 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.12s ease;
+      text-align: left;
+    }
+
+    .callout-pill:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .callout-pill.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+
+    .callout-pill.dimmed {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .callout-key {
+      font-weight: 700;
+      font-size: 11.5px;
+      flex-shrink: 0;
+    }
+
+    .callout-action {
+      color: var(--muted-foreground);
+      font-size: 11.5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 105px;
+    }
+
+    .callout-pill.active .callout-action {
+      color: var(--primary-foreground);
+      opacity: 0.92;
+    }
+
+    /* Hand-Drawn Watercolor Sketch Joy-Con Stage (README Style) */
+    .sketch-stage {
+      background: #f5f1e6;
+      border: 1px solid #d6cebc;
+      border-radius: 14px;
+      padding: 8px 6px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 18px rgba(0, 0, 0, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 332px;
+      max-width: 100%;
+    }
+
+    @media (max-width: 1160px) {
+      .sketch-stage {
+        width: 295px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .sketch-stage {
+        width: 330px;
+      }
+    }
+
+    .joycon-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+      overflow: visible;
+    }
+
+    .svg-jc-btn {
+      cursor: pointer;
+      transition: opacity 0.16s ease, filter 0.16s ease;
+    }
+
+    .svg-jc-btn .hl-ring {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      pointer-events: none;
+    }
+
+    .svg-jc-btn:hover .hl-ring,
+    .svg-jc-btn.active .hl-ring {
+      opacity: 1;
+    }
+
+    .svg-jc-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .svg-jc-btn.active {
+      filter: drop-shadow(0 0 4px rgba(230, 0, 18, 0.55));
+    }
+
+    .svg-jc-btn.chord-mod .hl-ring {
+      opacity: 1;
+      stroke: #d97706 !important;
+    }
+
+    .svg-jc-btn.dimmed {
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    /* Quick Inspector Box at bottom of Left Pane */
+    .inspector-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .inspector-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .inspector-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .code-badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      flex-shrink: 0;
+    }
+
+    .btn-fullname {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--foreground);
+    }
+
+    .inspector-controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .select-input, .text-input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 12px;
+    }
+
+    .split-editor {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .mini-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mini-field label {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      font-weight: 600;
+    }
+
+    /* Right Pane: Tabs & Detail Panels */
+    .editor-pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--card);
+    }
+
+    .tab-strip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 16px 0;
+      background: var(--content);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      background: transparent;
+      color: var(--muted-foreground);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--foreground);
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--foreground);
+      border-color: var(--border);
+      font-weight: 700;
+      margin-bottom: -1px;
+      padding-bottom: 9px;
+    }
+
+    .tab-body {
+      padding: 14px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 460px;
+    }
+
+    .subfilter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--muted-foreground);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+
+    .mapping-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 500px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .mapping-row {
+      display: grid;
+      grid-template-columns: 118px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    @media (max-width: 600px) {
+      .mapping-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mapping-row:hover {
+      border-color: var(--primary);
+    }
+
+    .mapping-row.selected {
+      border-color: var(--primary);
+      background: var(--secondary);
+    }
+
+    .row-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .row-key-tag {
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .row-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .row-action-summary {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .row-action-summary strong {
+      color: var(--foreground);
+      font-weight: 600;
+    }
+
+    .raw-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted-foreground);
+      background: var(--card);
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    /* Sensitivity Cards */
+    .sens-section {
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sens-section h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--foreground);
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 1fr 160px 84px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .slider-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+    }
+
+    .slider-label {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .slider-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+      color: var(--foreground);
+    }
+
+    .radio-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .radio-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .radio-card {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+    }
+
+    .radio-card.active {
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .radio-card strong {
+      font-size: 12px;
+      color: var(--foreground);
+    }
+
+    .radio-card span {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .curve-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .curve-caption {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      line-height: 1.5;
+    }
+
+    /* Simulator / Diagnostics */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sim-log {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      min-height: 180px;
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .code-viewer {
+      width: 100%;
+      flex: 1;
+      min-height: 390px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    /* Status Footer */
+    .statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--background);
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .modal-box h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .modal-box p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .key-preview {
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .modal-actions {
       display: flex;
       justify-content: center;
-      align-items: center;
-      cursor: pointer;
-      z-index: 4;
-      transition: all 0.15s ease;
-    }
-    .home::after {
-      content: "⌂";
-      color: #cbd5e1;
-      font-size: 10px;
-      line-height: 1;
-      margin-top: -1px;
-    }
-    .jc-btn:hover,
-    .jc-btn.active {
-      background: #e60012 !important;
-      border-color: #ffffff !important;
-      color: #ffffff !important;
-      box-shadow: 0 0 0 3px rgba(230, 0, 18, 0.45), 0 4px 10px rgba(0, 0, 0, 0.35) !important;
-      transform: scale(1.12);
-      z-index: 10 !important;
-    }
-    .plus.jc-btn:hover,
-    .plus.jc-btn.active {
-      background: transparent !important;
-      box-shadow: none !important;
-    }
-    .plus.jc-btn:hover::before,
-    .plus.jc-btn:hover::after,
-    .plus.jc-btn.active::before,
-    .plus.jc-btn.active::after {
-      background: #e60012 !important;
-      border-color: #ffffff !important;
-      box-shadow: 0 0 6px rgba(230, 0, 18, 0.6);
+      gap: 8px;
     }
   </style>
 </head>
-<body class="min-h-screen antialiased p-3 md:p-5">
-  <div class="max-w-5xl mx-auto bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-xl shadow-lg overflow-hidden">
-    <!-- Top Header -->
-    <div class="bg-[var(--secondary)] border-b border-[var(--border)] px-4 py-3 flex items-center justify-between flex-wrap gap-2">
-      <div>
-        <h1 class="text-[var(--foreground)] font-bold text-base md:text-lg flex items-center gap-2">
-          <span>🎮 스위치 1 조이콘 마우스 - 버튼 커스텀 GUI (공식 사양 매칭)</span>
-        </h1>
-        <p class="text-[var(--muted-foreground)] text-xs mt-0.5">
-          닌텐도 공식 사양(L/R) 컨트롤러의 물리 버튼을 클릭해 매핑을 수정하고 <code>.txt</code> 설정 파일로 바로 저장할 수 있습니다.
-        </p>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand-area">
+        <div class="title-row">
+          <h1>스위치 1 조이콘 마우스 · 버튼 커스텀 GUI</h1>
+          <span class="file-pill" id="filePill">
+            <span class="dirty-dot" title="저장되지 않은 변경사항 있음"></span>
+            <span id="fileNameLabel">JoyCon_Individual_Hybrid.txt</span>
+          </span>
+        </div>
+        <p class="subtitle">닌텐도 공식 사양 물리 버튼 배치 · 3가지 작동 모드 통합 편집 · 좌·우 대칭 동기화</p>
       </div>
-      <div class="flex items-center flex-wrap gap-1.5">
-        <input id="fileInputFallback" type="file" accept=".txt" class="hidden" />
-        <button id="btnOpenFile" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs font-semibold hover:opacity-85 transition">
-          📂 설정 열기
-        </button>
-        <button id="btnReset" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs font-semibold hover:opacity-85 transition">
-          ↺ 초기화
-        </button>
-        <button id="btnCopyConfig" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs font-semibold hover:opacity-85 transition">
-          📋 코드 복사
-        </button>
-        <button id="btnSaveFile" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs font-semibold hover:opacity-85 transition">
-          💾 파일로만 저장
-        </button>
-      </div>
-    </div>
 
-    <!-- Engine Execution & Mode Launcher Bar -->
-    <div class="bg-[var(--background)] border-b border-[var(--border)] px-4 py-2.5 flex items-center justify-between flex-wrap gap-2">
-      <div class="flex items-center gap-2">
-        <span id="engineStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)]">
-          <span id="engineStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-          <span id="engineStatusText">조이콘 마우스 실행 제어</span>
+      <div class="topbar-actions">
+        <input id="fileInput" type="file" accept=".txt" style="display:none" />
+        <button type="button" class="btn" id="btnUiTheme" title="다크 / 라이트 UI 테마 전환">라이트 UI</button>
+        <button type="button" class="btn" id="btnOpen">설정 열기</button>
+        <button type="button" class="btn" id="btnReset">초기화</button>
+        <button type="button" class="btn" id="btnCopy">코드 복사</button>
+        <button type="button" class="btn" id="btnSave">파일 저장</button>
+      </div>
+    </header>
+
+    <!-- Profile Selector & Engine Controls -->
+    <section class="control-bar">
+      <div class="profile-switcher" role="tablist" aria-label="작동 모드 선택">
+        <button type="button" class="profile-tab active" data-profile="hybrid">모드 1 · 하이브리드</button>
+        <button type="button" class="profile-tab" data-profile="gyroscroll">모드 2 · 자이로+스크롤</button>
+        <button type="button" class="profile-tab" data-profile="stickonly">모드 3 · 스틱 전용</button>
+      </div>
+
+      <div class="engine-controls">
+        <span class="bridge-badge" id="bridgeBadge" title="조이콘_버튼_커스텀_GUI.exe가 백그라운드에서 실행 중이면 127.0.0.1:18970 브리지와 연동됩니다">
+          <span id="bridgeStatusText">로컬 파일 모드</span>
         </span>
+        <div class="engine-status" id="engineStatusBadge">
+          <span class="status-indicator"></span>
+          <span id="engineStatusText">대기 중</span>
+        </div>
+        <button type="button" class="btn btn-primary" id="btnApplyRun">저장 및 현재 모드 실행</button>
+        <button type="button" class="btn btn-danger" id="btnStop">마우스 중지</button>
       </div>
-      <div class="flex items-center flex-wrap gap-1.5">
-        <button id="btnRunHybrid" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold hover:bg-emerald-400 transition shadow">
-          🚀 저장 및 마우스 즉시 실행 (기본 하이브리드)
-        </button>
-        <button id="btnRunGyroScroll" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 transition">
-          🎯 모드2 실행 (자이로+스틱스크롤)
-        </button>
-        <button id="btnRunStickOnly" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] text-xs font-bold hover:opacity-85 transition">
-          🕹️ 모드3 실행 (스틱전용)
-        </button>
-        <button id="btnStopJsm" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-500 transition">
-          ⏹ 마우스 종료
-        </button>
-      </div>
-    </div>
+    </section>
 
-    <!-- Main Content Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-[var(--border)]">
-      <!-- Left Column: Official Spec Matched Dual Joy-Con Diagram -->
-      <div class="md:col-span-5 p-4 flex flex-col items-center justify-between bg-[var(--background)]">
-        <div class="w-full flex items-center justify-between mb-1">
-          <span class="text-xs font-semibold text-[var(--muted-foreground)]">Joy-Con (L) / (R) 공식 사양 버튼 선택</span>
-          <span class="text-xs font-mono text-[var(--primary)]" id="activeCodeBadge">선택 코드: ZR</span>
+    <!-- Main 2-Column Workspace -->
+    <main class="workspace">
+      <!-- Left: Hardware Joy-Con Stage -->
+      <section class="stage-pane">
+        <div class="stage-toolbar">
+          <div class="segmented" aria-label="입력 레이어 전환">
+            <button type="button" id="layerBaseBtn" class="active" data-layer="base">기본 입력</button>
+            <button type="button" id="layerChordBtn" data-layer="chord">SR 조합 (Fn)</button>
+          </div>
+
+          <div class="segmented" aria-label="조이콘 색상 테마">
+            <button type="button" id="themeNeonBtn" class="active" data-shell="neon">수채화 블루·레드</button>
+            <button type="button" id="themeGrayBtn" data-shell="gray">수채화 그레이</button>
+          </div>
+
+          <label class="mirror-toggle" title="활성화하면 L/R 같은 위치 버튼이 함께 바뀝니다">
+            <input type="checkbox" id="chkMirrorSync" checked />
+            <span>좌·우 대칭 동기화</span>
+          </label>
         </div>
 
-        <!-- Dual Joy-Con Realistic CSS Illustration -->
-        <div class="controller-wrap my-2" id="joyconVisualContainer">
-          <!-- LEFT JOYCON (Joy-Con L) -->
-          <div class="joycon-unit left-unit">
-            <div class="zr-zl-trigger jc-btn" data-k="ZL" title="ZL 버튼 (ZL)">ZL</div>
-            <div class="shoulder jc-btn" data-k="L" title="L 버튼 (L)">L</div>
+        <!-- Dual Joy-Con + Flanking Live Mapping Callouts -->
+        <div class="diagram-stage">
+          <div class="callout-col left" id="leftCallouts"></div>
 
-            <div class="joycon left">
-              <div class="rail-bar">
-                <div class="rail-btn jc-btn" data-k="LSL" title="좌측 SL 버튼 (LSL: 정밀+자이로)"></div>
-                <div class="rail-center">
-                  <div class="player-leds" title="플레이어 LED"><i class="on"></i><i></i><i></i><i></i></div>
-                  <div class="sync-btn" title="SYNC 버튼"></div>
-                </div>
-                <div class="rail-btn jc-btn" data-k="LSR" title="좌측 SR 버튼 (LSR: 단독 탭/조합키)"></div>
-              </div>
+          <div class="sketch-stage">
+            <svg class="joycon-svg" id="joyconSvg" viewBox="4 18 312 334" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="닌텐도 스위치 조이콘 수채화 일러스트">
+              <defs>
+                <!-- Hand-inked slight organic contour wobble -->
+                <filter id="inkWobble" x="-6%" y="-6%" width="112%" height="112%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="2" seed="11" result="turb" />
+                  <feDisplacementMap in="SourceGraphic" in2="turb" scale="1.25" xChannelSelector="R" yChannelSelector="G" />
+                </filter>
 
-              <div class="minus jc-btn" data-k="-" title="- 버튼 (-)"></div>
-              <div class="stick jc-btn" data-k="L3" title="L 스틱 / 누르기 (L3)">L3</div>
+                <!-- Bright watercolor paper granulation -->
+                <filter id="wcLightWash" x="0%" y="0%" width="100%" height="100%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.038" numOctaves="3" seed="5" result="wc" />
+                  <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 0.99  0 0 0 0 0.96  0 0 0 0.28 0" in="wc" result="wcAlpha" />
+                </filter>
 
-              <div class="dpad">
-                <span class="btn-circle up jc-btn" data-k="UP" title="방향 버튼 위 (UP)">▲</span>
-                <span class="btn-circle down jc-btn" data-k="DOWN" title="방향 버튼 아래 (DOWN)">▼</span>
-                <span class="btn-circle left-key jc-btn" data-k="LEFT" title="방향 버튼 왼쪽 (LEFT)">◀</span>
-                <span class="btn-circle right-key jc-btn" data-k="RIGHT" title="방향 버튼 오른쪽 (RIGHT)">▶</span>
-              </div>
+                <filter id="wcPigmentEdge" x="0%" y="0%" width="100%" height="100%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="9" result="wc2" />
+                  <feColorMatrix type="matrix" values="0 0 0 0 0.1  0 0 0 0 0.1  0 0 0 0 0.12  0 0 0 0.10 0" in="wc2" result="wc2Alpha" />
+                </filter>
 
-              <div class="capture jc-btn" data-k="CAPTURE" title="캡처 버튼 (CAPTURE)"></div>
+                <!-- Luminous watercolor body gradients -->
+                <linearGradient id="gradLeftBlue" x1="15%" y1="5%" x2="88%" y2="95%">
+                  <stop offset="0%" stop-color="#8cd9f8" />
+                  <stop offset="48%" stop-color="#69c3ed" />
+                  <stop offset="100%" stop-color="#48a5d8" />
+                </linearGradient>
+
+                <linearGradient id="gradRightRed" x1="85%" y1="5%" x2="12%" y2="95%">
+                  <stop offset="0%" stop-color="#fd9689" />
+                  <stop offset="48%" stop-color="#f16e5f" />
+                  <stop offset="100%" stop-color="#dc5244" />
+                </linearGradient>
+
+                <linearGradient id="gradGrayBody" x1="20%" y1="5%" x2="85%" y2="95%">
+                  <stop offset="0%" stop-color="#a8aeb5" />
+                  <stop offset="50%" stop-color="#7c828a" />
+                  <stop offset="100%" stop-color="#5a6068" />
+                </linearGradient>
+
+                <linearGradient id="gradShoulder" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#686d75" />
+                  <stop offset="100%" stop-color="#35393f" />
+                </linearGradient>
+
+                <linearGradient id="gradTrigger" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#4c5158" />
+                  <stop offset="100%" stop-color="#22252a" />
+                </linearGradient>
+
+                <radialGradient id="gradStickRim" cx="35%" cy="32%" r="68%">
+                  <stop offset="0%" stop-color="#5c626a" />
+                  <stop offset="65%" stop-color="#2d3136" />
+                  <stop offset="100%" stop-color="#191b1e" />
+                </radialGradient>
+
+                <radialGradient id="gradStickCap" cx="36%" cy="32%" r="70%">
+                  <stop offset="0%" stop-color="#717780" />
+                  <stop offset="55%" stop-color="#363a40" />
+                  <stop offset="100%" stop-color="#1b1d20" />
+                </radialGradient>
+
+                <radialGradient id="gradBtnDark" cx="35%" cy="30%" r="72%">
+                  <stop offset="0%" stop-color="#61666e" />
+                  <stop offset="60%" stop-color="#2e3237" />
+                  <stop offset="100%" stop-color="#191b1e" />
+                </radialGradient>
+
+                <radialGradient id="gradShadow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#2b2722" stop-opacity="0.26" />
+                  <stop offset="100%" stop-color="#2b2722" stop-opacity="0" />
+                </radialGradient>
+
+                <clipPath id="clipLeftBody">
+                  <path d="M 78 46 L 128 46 Q 136 46 136 54 L 136 328 Q 136 336 128 336 L 78 336 C 48 336 36 318 36 288 L 36 94 C 36 62 50 46 78 46 Z" />
+                </clipPath>
+                <clipPath id="clipRightBody">
+                  <path d="M 242 46 L 192 46 Q 184 46 184 54 L 184 328 Q 184 336 192 336 L 242 336 C 272 336 284 318 284 288 L 284 94 C 284 62 270 46 242 46 Z" />
+                </clipPath>
+              </defs>
+
+              <!-- ================= LEFT JOY-CON ================= -->
+              <g transform="translate(-10, 0)">
+                <g stroke="#9b9384" stroke-width="0.7" opacity="0.55" fill="none" pointer-events="none">
+                  <line x1="20" y1="46" x2="146" y2="46" />
+                  <line x1="20" y1="336" x2="146" y2="336" />
+                  <line x1="36" y1="32" x2="36" y2="346" />
+                  <line x1="136" y1="30" x2="136" y2="346" />
+                  <line x1="26" y1="68" x2="62" y2="32" />
+                </g>
+
+                <ellipse cx="86" cy="342" rx="50" ry="7" fill="url(#gradShadow)" pointer-events="none" />
+
+                <!-- ZL Rear Trigger -->
+                <g class="svg-jc-btn" data-k="ZL">
+                  <title>ZL 버튼 (후면 트리거)</title>
+                  <path filter="url(#inkWobble)" d="M 74 36.5 C 74.5 29 79 25 89 25 L 118 25 Q 124 25 124 30.5 L 124 36.5 Z" fill="url(#gradTrigger)" stroke="#1b1d20" stroke-width="1.8" stroke-linejoin="round" />
+                  <path class="hl-ring" d="M 74 35.8 C 74.5 29 79 25 89 25 L 118 25 Q 124 25 124 30.5 L 124 35.8 Z" fill="none" stroke="#e60012" stroke-width="2.5" stroke-linejoin="round" />
+                  <text x="100" y="33.2" text-anchor="middle" font-size="8.5" font-weight="800" fill="#f1f5f9">ZL</text>
+                </g>
+
+                <!-- L Wrap-around Shoulder Bumper -->
+                <g class="svg-jc-btn" data-k="L">
+                  <title>L 버튼 (상단 숄더)</title>
+                  <path filter="url(#inkWobble)" d="M 40.38 49.17 C 49.81 39.65 63.10 35.50 78.00 35.50 L 118.75 35.50 A 5.25 5.25 0 0 1 118.75 46.00 L 78.00 46.00 C 62.54 46.00 51.35 50.88 44.43 60.63 L 41.58 58.60 C 38.42 56.36 37.66 51.91 40.38 49.17 Z" fill="url(#gradShoulder)" stroke="#1b1d20" stroke-width="1.8" stroke-linejoin="round" />
+                  <path class="hl-ring" d="M 40.38 49.17 C 49.81 39.65 63.10 35.50 78.00 35.50 L 118.75 35.50 A 5.25 5.25 0 0 1 118.75 46.00 L 78.00 46.00 C 62.54 46.00 51.35 50.88 44.43 60.63 L 41.58 58.60 C 38.42 56.36 37.66 51.91 40.38 49.17 Z" fill="none" stroke="#e60012" stroke-width="2.5" stroke-linejoin="round" />
+                  <text x="95" y="43.8" text-anchor="middle" font-size="8.8" font-weight="800" fill="#ffffff">L</text>
+                </g>
+
+                <!-- Left Inner Rail Bar -->
+                <path filter="url(#inkWobble)" pointer-events="none" d="M 135 58 L 143 60 Q 146 62 146 66 L 146 316 Q 146 320 143 322 L 135 324 Z" fill="#23262a" stroke="#181a1c" stroke-width="1.6" />
+                <g pointer-events="none">
+                  <rect x="139.5" y="170" width="3.5" height="3.5" rx="0.8" fill="#4ade80" />
+                  <rect x="139.5" y="177" width="3.5" height="3.5" rx="0.8" fill="#64748b" />
+                  <rect x="139.5" y="184" width="3.5" height="3.5" rx="0.8" fill="#64748b" />
+                  <rect x="139.5" y="191" width="3.5" height="3.5" rx="0.8" fill="#64748b" />
+                  <circle cx="141.2" cy="204" r="2.6" fill="#3a3f45" stroke="#111315" stroke-width="0.9" />
+                </g>
+
+                <!-- LSL (Left Rail Top) -->
+                <g class="svg-jc-btn" data-k="LSL">
+                  <title>좌측 SL 버튼 (누르는 동안 자이로 + 정밀 감속)</title>
+                  <rect x="137" y="72" width="24" height="38" fill="transparent" />
+                  <rect id="tabLSL" x="144" y="76" width="8" height="30" rx="2.5" fill="#69c3ed" stroke="#181a1c" stroke-width="1.5" />
+                  <text x="155" y="94" font-size="7.5" font-weight="800" fill="#554f45">SL</text>
+                  <rect class="hl-ring" x="143" y="75" width="10" height="32" rx="3" fill="none" stroke="#e60012" stroke-width="2.4" />
+                </g>
+
+                <!-- LSR (Left Rail Bottom) -->
+                <g class="svg-jc-btn" data-k="LSR">
+                  <title>좌측 SR 버튼 (단독 탭 / Fn 조합키)</title>
+                  <rect x="137" y="270" width="24" height="38" fill="transparent" />
+                  <rect id="tabLSR" x="144" y="274" width="8" height="30" rx="2.5" fill="#69c3ed" stroke="#181a1c" stroke-width="1.5" />
+                  <text x="155" y="292" font-size="7.5" font-weight="800" fill="#554f45">SR</text>
+                  <rect class="hl-ring" x="143" y="273" width="10" height="32" rx="3" fill="none" stroke="#e60012" stroke-width="2.4" />
+                </g>
+
+                <!-- Left Joy-Con Body -->
+                <g clip-path="url(#clipLeftBody)" pointer-events="none">
+                  <path id="leftBodyFill" d="M 78 46 L 128 46 Q 136 46 136 54 L 136 328 Q 136 336 128 336 L 78 336 C 48 336 36 318 36 288 L 36 94 C 36 62 50 46 78 46 Z" fill="url(#gradLeftBlue)" />
+                  <rect x="30" y="40" width="112" height="302" filter="url(#wcLightWash)" />
+                  <rect x="30" y="40" width="112" height="302" filter="url(#wcPigmentEdge)" />
+                  <path d="M 42 96 C 42 66 56 52 82 52 L 122 52" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.38" />
+                  <path d="M 129 52 L 129 330" fill="none" stroke="#1e293b" stroke-width="4" opacity="0.12" />
+                </g>
+                <path filter="url(#inkWobble)" pointer-events="none" d="M 78 46 L 128 46 Q 136 46 136 54 L 136 328 Q 136 336 128 336 L 78 336 C 48 336 36 318 36 288 L 36 94 C 36 62 50 46 78 46 Z" fill="none" stroke="#1d1f22" stroke-width="2.1" />
+
+                <!-- - Button -->
+                <g class="svg-jc-btn" data-k="-">
+                  <title>- 버튼 (마이너스)</title>
+                  <rect x="101" y="60" width="28" height="18" fill="transparent" />
+                  <rect filter="url(#inkWobble)" x="108" y="66.5" width="15" height="5" rx="1.5" fill="url(#gradBtnDark)" stroke="#141618" stroke-width="1.4" />
+                  <rect class="hl-ring" x="106" y="64.5" width="19" height="9" rx="2.5" fill="none" stroke="#e60012" stroke-width="2.4" />
+                </g>
+
+                <!-- L Stick (L3) -->
+                <g class="svg-jc-btn" data-k="L3">
+                  <title>L 스틱 / 누르기 (L3)</title>
+                  <circle filter="url(#inkWobble)" cx="80" cy="110" r="23" fill="url(#gradStickRim)" stroke="#17191c" stroke-width="2" />
+                  <circle cx="80" cy="110" r="18" fill="url(#gradStickCap)" stroke="#23262a" stroke-width="1.3" />
+                  <circle cx="80" cy="110" r="13" fill="none" stroke="#5a6069" stroke-width="1" stroke-dasharray="3 2" opacity="0.65" />
+                  <text x="80" y="113" text-anchor="middle" font-size="8.5" font-weight="800" fill="#e2e8f0" opacity="0.65">L3</text>
+                  <circle class="hl-ring" cx="80" cy="110" r="25" fill="none" stroke="#e60012" stroke-width="2.8" />
+                </g>
+
+                <!-- D-Pad -->
+                <g class="svg-jc-btn" data-k="UP">
+                  <title>방향 버튼 ▲ (UP)</title>
+                  <circle filter="url(#inkWobble)" cx="80" cy="176" r="10.5" fill="url(#gradBtnDark)" stroke="#141618" stroke-width="1.6" />
+                  <path d="M 80 172 L 83.8 178.5 L 76.2 178.5 Z" fill="#e2e8f0" />
+                  <circle class="hl-ring" cx="80" cy="176" r="12.5" fill="none" stroke="#e60012" stroke-width="2.5" />
+                </g>
+                <g class="svg-jc-btn" data-k="DOWN">
+                  <title>방향 버튼 ▼ (DOWN)</title>
+                  <circle filter="url(#inkWobble)" cx="80" cy="220" r="10.5" fill="url(#gradBtnDark)" stroke="#141618" stroke-width="1.6" />
+                  <path d="M 80 224 L 83.8 217.5 L 76.2 217.5 Z" fill="#e2e8f0" />
+                  <circle class="hl-ring" cx="80" cy="220" r="12.5" fill="none" stroke="#e60012" stroke-width="2.5" />
+                </g>
+                <g class="svg-jc-btn" data-k="LEFT">
+                  <title>방향 버튼 ◀ (LEFT)</title>
+                  <circle filter="url(#inkWobble)" cx="58" cy="198" r="10.5" fill="url(#gradBtnDark)" stroke="#141618" stroke-width="1.6" />
+                  <path d="M 54 198 L 60.5 194.2 L 60.5 201.8 Z" fill="#e2e8f0" />
+                  <circle class="hl-ring" cx="58" cy="198" r="12.5" fill="none" stroke="#e60012" stroke-width="2.5" />
+                </g>
+                <g class="svg-jc-btn" data-k="RIGHT">
+                  <title>방향 버튼 ▶ (RIGHT)</title>
+                  <circle filter="url(#inkWobble)" cx="102" cy="198" r="10.5" fill="url(#gradBtnDark)" stroke="#141618" stroke-width="1.6" />
+                  <path d="M 106 198 L 99.5 194.2 L 99.5 201.8 Z" fill="#e2e8f0" />
+                  <circle class="hl-ring" cx="102" cy="198" r="12.5" fill="none" stroke="#e60012" stroke-width="2.5" />
+                </g>
+
+                <!-- CAPTURE Button -->
+                <g class="svg-jc-btn" data-k="CAPTURE">
+                  <title>캡처 버튼 (CAPTURE)</title>
+                  <rect filter="url(#inkWobble)" x="101" y="257" width="17" height="17" rx="3" fill="url(#gradBtnDark)" stroke="#141618" stroke-width="1.6" />
+                  <circle cx="109.5" cy="265.5" r="4.8" fill="#181a1d" stroke="#474d54" stroke-width="1" />
+                  <rect class="hl-ring" x="99" y="255" width="21" height="21" rx="4.5" fill="none" stroke="#e60012" stroke-width="2.5" />
+                </g>
+              </g>
+
+              <!-- ================= RIGHT JOY-CON ================= -->
+              <g transform="translate(10, 0)">
+                <g stroke="#9b9384" stroke-width="0.7" opacity="0.55" fill="none" pointer-events="none">
+                  <line x1="174" y1="46" x2="300" y2="46" />
+                  <line x1="174" y1="336" x2="300" y2="336" />
+                  <line x1="184" y1="30" x2="184" y2="346" />
+                  <line x1="284" y1="32" x2="284" y2="346" />
+                  <line x1="294" y1="68" x2="258" y2="32" />
+                </g>
+
+                <ellipse cx="234" cy="342" rx="50" ry="7" fill="url(#gradShadow)" pointer-events="none" />
+
+                <!-- ZR Rear Trigger -->
+                <g class="svg-jc-btn" data-k="ZR">
+                  <title>ZR 버튼 (후면 트리거)</title>
+                  <path filter="url(#inkWobble)" d="M 246 36.5 C 245.5 29 241 25 231 25 L 202 25 Q 196 25 196 30.5 L 196 36.5 Z" fill="url(#gradTrigger)" stroke="#1b1d20" stroke-width="1.8" stroke-linejoin="round" />
+                  <path class="hl-ring" d="M 246 35.8 C 245.5 29 241 25 231 25 L 202 25 Q 196 25 196 30.5 L 196 35.8 Z" fill="none" stroke="#e60012" stroke-width="2.5" stroke-linejoin="round" />
+                  <text x="220" y="33.2" text-anchor="middle" font-size="8.5" font-weight="800" fill="#f1f5f9">ZR</text>
+                </g>
+
+                <!-- R Wrap-around Shoulder Bumper -->
+                <g class="svg-jc-btn" data-k="R">
+                  <title>R 버튼 (상단 숄더)</title>
+                  <path filter="url(#inkWobble)" d="M 279.62 49.17 C 270.19 39.65 256.90 35.50 242.00 35.50 L 201.25 35.50 A 5.25 5.25 0 0 0 201.25 46.00 L 242.00 46.00 C 257.46 46.00 268.65 50.88 275.57 60.63 L 278.42 58.60 C 281.58 56.36 282.34 51.91 279.62 49.17 Z" fill="url(#gradShoulder)" stroke="#1b1d20" stroke-width="1.8" stroke-linejoin="round" />
+                  <path class="hl-ring" d="M 279.62 49.17 C 270.19 39.65 256.90 35.50 242.00 35.50 L 201.25 35.50 A 5.25 5.25 0 0 0 201.25 46.00 L 242.00 46.00 C 257.46 46.00 268.65 50.88 275.57 60.63 L 278.42 58.60 C 281.58 56.36 282.34 51.91 279.62 49.17 Z" fill="none" stroke="#e60012" stroke-width="2.5" stroke-linejoin="round" />
+                  <text x="225" y="43.8" text-anchor="middle" font-size="8.8" font-weight="800" fill="#ffffff">R</text>
+                </g>
+
+                <!-- Right Inner Rail Bar -->
+                <path filter="url(#inkWobble)" pointer-events="none" d="M 185 58 L 177 60 Q 174 62 174 66 L 174 316 Q 174 320 177 322 L 185 324 Z" fill="#23262a" stroke="#181a1c" stroke-width="1.6" />
+                <g pointer-events="none">
+                  <rect x="177" y="170" width="3.5" height="3.5" rx="0.8" fill="#4ade80" />
+                  <rect x="177" y="177" width="3.5" height="3.5" rx="0.8" fill="#64748b" />
+                  <rect x="177" y="184" width="3.5" height="3.5" rx="0.8" fill="#64748b" />
+                  <rect x="177" y="191" width="3.5" height="3.5" rx="0.8" fill="#64748b" />
+                  <circle cx="178.8" cy="204" r="2.6" fill="#3a3f45" stroke="#111315" stroke-width="0.9" />
+                </g>
+
+                <!-- RSR (Right Rail Top) -->
+                <g class="svg-jc-btn" data-k="RSR">
+                  <title>우측 SR 버튼 (단독 탭 / Fn 조합키)</title>
+                  <rect x="159" y="72" width="24" height="38" fill="transparent" />
+                  <rect id="tabRSR" x="168" y="76" width="8" height="30" rx="2.5" fill="#f16e5f" stroke="#181a1c" stroke-width="1.5" />
+                  <text x="165" y="94" text-anchor="end" font-size="7.5" font-weight="800" fill="#554f45">SR</text>
+                  <rect class="hl-ring" x="167" y="75" width="10" height="32" rx="3" fill="none" stroke="#e60012" stroke-width="2.4" />
+                </g>
+
+                <!-- RSL (Right Rail Bottom) -->
+                <g class="svg-jc-btn" data-k="RSL">
+                  <title>우측 SL 버튼 (누르는 동안 자이로 + 정밀 감속)</title>
+                  <rect x="159" y="270" width="24" height="38" fill="transparent" />
+                  <rect id="tabRSL" x="168" y="274" width="8" height="30" rx="2.5" fill="#f16e5f" stroke="#181a1c" stroke-width="1.5" />
+                  <text x="165" y="292" text-anchor="end" font-size="7.5" font-weight="800" fill="#554f45">SL</text>
+                  <rect class="hl-ring" x="167" y="273" width="10" height="32" rx="3" fill="none" stroke="#e60012" stroke-width="2.4" />
+                </g>
+
+                <!-- Right Joy-Con Body -->
+                <g clip-path="url(#clipRightBody)" pointer-events="none">
+                  <path id="rightBodyFill" d="M 242 46 L 192 46 Q 184 46 184 54 L 184 328 Q 184 336 192 336 L 242 336 C 272 336 284 318 284 288 L 284 94 C 284 62 270 46 242 46 Z" fill="url(#gradRightRed)" />
+                  <rect x="178" y="40" width="112" height="302" filter="url(#wcLightWash)" />
+                  <rect x="178" y="40" width="112" height="302" filter="url(#wcPigmentEdge)" />
+                  <path d="M 278 96 C 278 66 264 52 238 52 L 198 52" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.34" />
+                  <path d="M 191 52 L 191 330" fill="none" stroke="#1e293b" stroke-width="4" opacity="0.12" />
+                </g>
+                <path filter="url(#inkWobble)" pointer-events="none" d="M 242 46 L 192 46 Q 184 46 184 54 L 184 328 Q 184 336 192 336 L 242 336 C 272 336 284 318 284 288 L 284 94 C 284 62 270 46 242 46 Z" fill="none" stroke="#1d1f22" stroke-width="2.1" />
+
+                <!-- + Button -->
+                <g class="svg-jc-btn" data-k="+">
+                  <title>+ 버튼 (플러스)</title>
+                  <rect x="192" y="57" width="24" height="24" fill="transparent" />
+                  <path filter="url(#inkWobble)" d="M 201 61 H 207 V 66.5 H 212.5 V 72.5 H 207 V 78 H 201 V 72.5 H 195.5 V 66.5 H 201 Z" fill="url(#gradBtnDark)" stroke="#141618" stroke-width="1.4" stroke-linejoin="round" />
+                  <path class="hl-ring" d="M 201 61 H 207 V 66.5 H 212.5 V 72.5 H 207 V 78 H 201 V 72.5 H 195.5 V 66.5 H 201 Z" fill="none" stroke="#e60012" stroke-width="2.4" stroke-linejoin="round" />
+                </g>
+
+                <!-- ABXY Buttons -->
+                <g class="svg-jc-btn" data-k="N">
+                  <title>X 버튼 (코드: N)</title>
+                  <circle filter="url(#inkWobble)" cx="240" cy="88" r="10.5" fill="url(#gradBtnDark)" stroke="#141618" stroke-width="1.6" />
+                  <text x="240" y="91.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#f1f5f9">X</text>
+                  <circle class="hl-ring" cx="240" cy="88" r="12.5" fill="none" stroke="#e60012" stroke-width="2.5" />
+                </g>
+                <g class="svg-jc-btn" data-k="S">
+                  <title>B 버튼 (코드: S)</title>
+                  <circle filter="url(#inkWobble)" cx="240" cy="132" r="10.5" fill="url(#gradBtnDark)" stroke="#141618" stroke-width="1.6" />
+                  <text x="240" y="135.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#f1f5f9">B</text>
+                  <circle class="hl-ring" cx="240" cy="132" r="12.5" fill="none" stroke="#e60012" stroke-width="2.5" />
+                </g>
+                <g class="svg-jc-btn" data-k="W">
+                  <title>Y 버튼 (코드: W)</title>
+                  <circle filter="url(#inkWobble)" cx="218" cy="110" r="10.5" fill="url(#gradBtnDark)" stroke="#141618" stroke-width="1.6" />
+                  <text x="218" y="113.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#f1f5f9">Y</text>
+                  <circle class="hl-ring" cx="218" cy="110" r="12.5" fill="none" stroke="#e60012" stroke-width="2.5" />
+                </g>
+                <g class="svg-jc-btn" data-k="E">
+                  <title>A 버튼 (코드: E)</title>
+                  <circle filter="url(#inkWobble)" cx="262" cy="110" r="10.5" fill="url(#gradBtnDark)" stroke="#141618" stroke-width="1.6" />
+                  <text x="262" y="113.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#f1f5f9">A</text>
+                  <circle class="hl-ring" cx="262" cy="110" r="12.5" fill="none" stroke="#e60012" stroke-width="2.5" />
+                </g>
+
+                <!-- R Stick (R3) -->
+                <g class="svg-jc-btn" data-k="R3">
+                  <title>R 스틱 / 누르기 (R3)</title>
+                  <circle filter="url(#inkWobble)" cx="240" cy="198" r="23" fill="url(#gradStickRim)" stroke="#17191c" stroke-width="2" />
+                  <circle cx="240" cy="198" r="18" fill="url(#gradStickCap)" stroke="#23262a" stroke-width="1.3" />
+                  <circle cx="240" cy="198" r="13" fill="none" stroke="#5a6069" stroke-width="1" stroke-dasharray="3 2" opacity="0.65" />
+                  <text x="240" y="201" text-anchor="middle" font-size="8.5" font-weight="800" fill="#e2e8f0" opacity="0.65">R3</text>
+                  <circle class="hl-ring" cx="240" cy="198" r="25" fill="none" stroke="#e60012" stroke-width="2.8" />
+                </g>
+
+                <!-- HOME Button -->
+                <g class="svg-jc-btn" data-k="HOME">
+                  <title>HOME 버튼 (HOME)</title>
+                  <circle filter="url(#inkWobble)" cx="210.5" cy="265.5" r="11" fill="#8f959c" stroke="#181a1d" stroke-width="1.6" />
+                  <circle cx="210.5" cy="265.5" r="8.2" fill="url(#gradBtnDark)" />
+                  <path d="M 210.5 260.5 L 205.8 264.6 H 207.4 V 269.5 H 213.6 V 264.6 H 215.2 Z" fill="#e2e8f0" />
+                  <circle class="hl-ring" cx="210.5" cy="265.5" r="13" fill="none" stroke="#e60012" stroke-width="2.5" />
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <div class="callout-col right" id="rightCallouts"></div>
+        </div>
+
+        <!-- Selected Button Inspector -->
+        <div class="inspector-card" id="inspectorCard">
+          <div class="inspector-head">
+            <div class="inspector-title">
+              <span class="code-badge" id="selCodeBadge">ZR</span>
+              <span class="btn-fullname" id="selBtnName">ZR 버튼 (Joy-Con R 후면 트리거)</span>
             </div>
-            <div class="text-center text-xs font-bold text-[var(--muted-foreground)] mt-1.5">Joy-Con (L)</div>
+            <button type="button" class="btn btn-sm" id="btnToggleSplit">탭/길게 분리 편집</button>
           </div>
 
-          <!-- RIGHT JOYCON (Joy-Con R) -->
-          <div class="joycon-unit right-unit">
-            <div class="zr-zl-trigger jc-btn" data-k="ZR" title="ZR 버튼 (ZR)">ZR</div>
-            <div class="shoulder jc-btn" data-k="R" title="R 버튼 (R)">R</div>
-
-            <div class="joycon right">
-              <div class="rail-bar">
-                <div class="rail-btn jc-btn" data-k="RSR" title="우측 SR 버튼 (RSR: 단독 탭/조합키)"></div>
-                <div class="rail-center">
-                  <div class="player-leds" title="플레이어 LED"><i class="on"></i><i></i><i></i><i></i></div>
-                  <div class="sync-btn" title="SYNC 버튼"></div>
-                </div>
-                <div class="rail-btn jc-btn" data-k="RSL" title="우측 SL 버튼 (RSL: 누르는 동안 자이로+정밀)"></div>
-              </div>
-
-              <div class="plus jc-btn" data-k="+" title="+ 버튼 (+)"></div>
-
-              <div class="abxy">
-                <span class="btn-circle x jc-btn" data-k="N" title="X 버튼 (코드: N)">X</span>
-                <span class="btn-circle y jc-btn" data-k="W" title="Y 버튼 (코드: W)">Y</span>
-                <span class="btn-circle a jc-btn" data-k="E" title="A 버튼 (코드: E)">A</span>
-                <span class="btn-circle b jc-btn" data-k="S" title="B 버튼 (코드: S)">B</span>
-              </div>
-
-              <div class="stick jc-btn" data-k="R3" title="R 스틱 / 누르기 (R3)">R3</div>
-              <div class="home jc-btn" data-k="HOME" title="HOME 버튼 (HOME)"></div>
+          <div id="slSpecialNotice" style="display:none; font-size:12px; color:var(--muted-foreground);">
+            SL 버튼(LSL/RSL)은 누르고 있는 동안 <strong style="color:var(--foreground);">자이로 활성화 + 스틱 정밀 감속</strong>을 담당하는 전용 모디파이어입니다.
+            <div style="margin-top:8px;">
+              <button type="button" class="btn btn-sm btn-accent" id="btnJumpSens">감도·자이로 설정 열기</button>
             </div>
-            <div class="text-center text-xs font-bold text-[var(--muted-foreground)] mt-1.5">Joy-Con (R)</div>
+          </div>
+
+          <div id="normalBindingControls">
+            <div class="inspector-controls">
+              <select id="quickPresetSelect" class="select-input"></select>
+              <button type="button" class="btn btn-sm" id="btnOpenCapture">키·단축키 입력</button>
+            </div>
+
+            <div class="split-editor" id="splitEditorBox" style="display:none; margin-top:8px;">
+              <div class="mini-field">
+                <label for="selTapAction">짧게 누르기 (탭)</label>
+                <select id="selTapAction" class="select-input"></select>
+              </div>
+              <div class="mini-field">
+                <label for="selHoldAction">길게 누르기 (홀드 0.3초+)</label>
+                <select id="selHoldAction" class="select-input"></select>
+              </div>
+            </div>
           </div>
         </div>
+      </section>
 
-        <!-- Selected Button Quick Editor -->
-        <div id="quickEditBox" class="w-full mt-1 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)]">
-          <div class="flex items-center justify-between mb-1.5">
-            <span id="selectedBtnTitle" class="text-xs font-bold text-[var(--foreground)]">선택됨: ZR (우측 하단 트리거)</span>
-            <button id="btnQuickCapture" class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium hover:opacity-80">
-              ⌨️ 키보드 직접 입력
-            </button>
-          </div>
-          <select id="quickPresetSelect" class="w-full px-2 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs">
-          </select>
-        </div>
-      </div>
-
-      <!-- Right Column: Tabs & Full Editor -->
-      <div class="md:col-span-7 flex flex-col">
-        <!-- Tab Bar -->
-        <div class="flex border-b border-[var(--border)] bg-[var(--secondary)] px-2 pt-1.5 gap-1 overflow-x-auto">
-          <button data-tab="tab-r" class="tab-btn px-3 py-1.5 rounded-t-lg text-xs font-bold bg-[var(--card)] text-[var(--foreground)] border-t border-x border-[var(--border)]">
-            우측 조이콘 (R)
-          </button>
-          <button data-tab="tab-l" class="tab-btn px-3 py-1.5 rounded-t-lg text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-            좌측 조이콘 (L)
-          </button>
-          <button data-tab="tab-chord" class="tab-btn px-3 py-1.5 rounded-t-lg text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-            SL/SR 조합키
-          </button>
-          <button data-tab="tab-sens" class="tab-btn px-3 py-1.5 rounded-t-lg text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-            스틱 & 자이로 감도
-          </button>
-          <button data-tab="tab-code" class="tab-btn px-3 py-1.5 rounded-t-lg text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-            실시간 설정 코드
-          </button>
+      <!-- Right: Tabbed Editor -->
+      <section class="editor-pane">
+        <div class="tab-strip">
+          <button type="button" class="tab-btn active" data-tab="map">버튼 매핑 목록</button>
+          <button type="button" class="tab-btn" data-tab="sens">스틱 &amp; 자이로 감도</button>
+          <button type="button" class="tab-btn" data-tab="sim">동작 시뮬레이터</button>
+          <button type="button" class="tab-btn" data-tab="code">실시간 설정 코드 (.txt)</button>
         </div>
 
-        <!-- Tab Panels -->
-        <div class="p-3 h-96 overflow-y-auto" id="tabContentArea">
-        </div>
+        <div class="tab-body" id="tabBody"></div>
 
-        <!-- Status Bar -->
-        <div id="statusBar" class="px-3 py-2 border-t border-[var(--border)] bg-[var(--background)] text-xs text-[var(--muted-foreground)] flex items-center justify-between flex-wrap gap-2">
-          <span id="statusText">좌측 조이콘(L/R) 그림의 버튼을 클릭하거나 목록에서 기능을 변경하세요.</span>
-          <span id="fileNameBadge" class="font-mono text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">JoyCon_Individual_Hybrid.txt</span>
-        </div>
-      </div>
-    </div>
+        <footer class="statusbar">
+          <span id="statusText">좌측 조이콘의 버튼이나 양옆 요약 배지를 클릭해 기능을 편집하세요.</span>
+          <span id="mirrorIndicator">좌·우 대칭 동기화 켜짐</span>
+        </footer>
+      </section>
+    </main>
   </div>
 
-  <!-- Key Capture Modal -->
-  <div id="captureModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-    <div class="bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-xl p-5 max-w-sm w-full shadow-lg text-center">
-      <h3 class="font-bold text-sm mb-1" id="captureModalTitle">키보드 키 직접 입력</h3>
-      <p class="text-xs text-[var(--muted-foreground)] mb-4">배정할 키보드 키를 누르세요. (ESC: 취소)</p>
-      <div class="py-4 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-sm font-bold mb-3" id="captureKeyPreview">
-        키 입력 대기 중...
+  <!-- Key + Modifier Capture Modal -->
+  <div class="modal-backdrop" id="captureModal">
+    <div class="modal-box">
+      <h3 id="captureTitle">키보드 / 조합키 직접 입력</h3>
+      <p>단일 키 또는 조합키(예: Ctrl + W, Alt + Left)를 누른 뒤 [이 키 적용]을 누르세요.</p>
+      <div class="key-preview" id="capturePreview">키 입력 대기 중...</div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btnCaptureCancel">취소</button>
+        <button type="button" class="btn btn-accent" id="btnCaptureApply" disabled>이 키 적용</button>
       </div>
-      <button id="btnCancelCapture" class="px-4 py-1.5 rounded-lg border border-[var(--border)] text-xs font-semibold hover:opacity-80">
-        닫기
-      </button>
     </div>
   </div>
 
   <script>
-    const PRESETS = [
-      { label: "마우스 좌클릭 / 드래그", code: "LMOUSE" },
-      { label: "마우스 우클릭", code: "RMOUSE" },
-      { label: "마우스 휠클릭 (길게: 스페이스바)", code: "MMOUSE SPACE" },
-      { label: "마우스 휠클릭 (단독)", code: "MMOUSE" },
-      { label: "마우스 휠 위로 연속 스크롤", code: "!SCROLLUP\\ SCROLLUP+" },
-      { label: "마우스 휠 아래로 연속 스크롤", code: "!SCROLLDOWN\\ SCROLLDOWN+" },
-      { label: "왼쪽 방향키 (길게: 뒤로가기)", code: "LEFT BMOUSE" },
-      { label: "오른쪽 방향키 (길게: 앞으로가기)", code: "RIGHT FMOUSE" },
-      { label: "브라우저 뒤로가기", code: "BMOUSE" },
-      { label: "브라우저 앞으로가기", code: "FMOUSE" },
-      { label: "엔터 (Enter)", code: "ENTER" },
-      { label: "스페이스바 (Space)", code: "SPACE" },
-      { label: "백스페이스 (Backspace)", code: "BACKSPACE" },
-      { label: "ESC (취소)", code: "ESC" },
-      { label: "ESC (길게: 작업 보기 Win+Tab)", code: "ESC' LWINDOWS_ !TAB_" },
-      { label: "탭 (Tab)", code: "TAB" },
-      { label: "현재 탭 닫기 (Ctrl + W)", code: "LCONTROL\\ !W\\" },
-      { label: "새 탭 열기 (Ctrl + T)", code: "LCONTROL\\ !T\\" },
-      { label: "복사 (Ctrl + C)", code: "LCONTROL\\ !C\\" },
-      { label: "붙여넣기 (Ctrl + V)", code: "LCONTROL\\ !V\\" },
-      { label: "실행 취소 (Ctrl + Z)", code: "LCONTROL\\ !Z\\" },
-      { label: "바탕화면 보기 (Win + D)", code: "LWINDOWS\\ !D\\" },
-      { label: "창 닫기 (Alt + F4)", code: "LALT\\ !F4\\" },
-      { label: "미디어 재생/일시정지 (조합키 겸용)", code: "PLAY_PAUSE NONE" },
-      { label: "볼륨 증가 (연속)", code: "!VOLUME_UP\\ VOLUME_UP+" },
-      { label: "볼륨 감소 (연속)", code: "!VOLUME_DOWN\\ VOLUME_DOWN+" },
-      { label: "음소거 (Mute)", code: "MUTE" },
-      { label: "자이로 켜기/끄기 토글 (홈/캡처 기본)", code: "^GYRO_OFF" },
-      { label: "자이로 영점 수동 재보정 (누르는 동안)", code: "CALIBRATE" },
-      { label: "비활성화 (NONE)", code: "NONE" }
+    const BRIDGE_URL = "http://127.0.0.1:18970";
+    const STORAGE_KEY = "joycon_pc_remote_gui_v2";
+
+    const PRESET_GROUPS = [
+      {
+        group: "마우스 기본 조작",
+        items: [
+          { label: "마우스 좌클릭 / 드래그", short: "좌클릭", code: "LMOUSE" },
+          { label: "마우스 우클릭", short: "우클릭", code: "RMOUSE" },
+          { label: "휠클릭 (길게: 스페이스바)", short: "휠클릭/Space", code: "MMOUSE SPACE" },
+          { label: "마우스 휠클릭 (단독)", short: "휠클릭", code: "MMOUSE" }
+        ]
+      },
+      {
+        group: "스크롤 & 웹 탐색",
+        items: [
+          { label: "휠 위로 연속 스크롤", short: "휠 위로", code: "!SCROLLUP\\ SCROLLUP+" },
+          { label: "휠 아래로 연속 스크롤", short: "휠 아래로", code: "!SCROLLDOWN\\ SCROLLDOWN+" },
+          { label: "왼쪽 방향키 (길게: 뒤로가기)", short: "← / 뒤로", code: "LEFT BMOUSE" },
+          { label: "오른쪽 방향키 (길게: 앞으로가기)", short: "→ / 앞으로", code: "RIGHT FMOUSE" },
+          { label: "브라우저 뒤로가기", short: "뒤로가기", code: "BMOUSE" },
+          { label: "브라우저 앞으로가기", short: "앞으로가기", code: "FMOUSE" }
+        ]
+      },
+      {
+        group: "키보드 & 창 단축키",
+        items: [
+          { label: "ESC (길게: 작업 보기 Win+Tab)", short: "ESC / Win+Tab", code: "ESC' LWINDOWS_ !TAB_" },
+          { label: "엔터 (Enter)", short: "Enter", code: "ENTER" },
+          { label: "스페이스바 (Space)", short: "Space", code: "SPACE" },
+          { label: "스페이스 (길게: 백스페이스)", short: "Space / BS", code: "SPACE BACKSPACE" },
+          { label: "백스페이스 (Backspace)", short: "Backspace", code: "BACKSPACE" },
+          { label: "ESC (취소)", short: "ESC", code: "ESC" },
+          { label: "탭 (Tab)", short: "Tab", code: "TAB" },
+          { label: "현재 탭 닫기 (Ctrl + W)", short: "Ctrl+W", code: "LCONTROL\\ !W\\" },
+          { label: "새 탭 열기 (Ctrl + T)", short: "Ctrl+T", code: "LCONTROL\\ !T\\" },
+          { label: "복사 (Ctrl + C)", short: "Ctrl+C", code: "LCONTROL\\ !C\\" },
+          { label: "붙여넣기 (Ctrl + V)", short: "Ctrl+V", code: "LCONTROL\\ !V\\" },
+          { label: "실행 취소 (Ctrl + Z)", short: "Ctrl+Z", code: "LCONTROL\\ !Z\\" },
+          { label: "바탕화면 보기 (Win + D)", short: "Win+D", code: "LWINDOWS\\ !D\\" },
+          { label: "창 닫기 (Alt + F4)", short: "Alt+F4", code: "LALT\\ !F4\\" }
+        ]
+      },
+      {
+        group: "미디어 & 볼륨",
+        items: [
+          { label: "재생/일시정지 (조합키 겸용)", short: "재생/일시정지", code: "PLAY_PAUSE NONE" },
+          { label: "볼륨 증가 (연속)", short: "볼륨 +", code: "!VOLUME_UP\\ VOLUME_UP+" },
+          { label: "볼륨 감소 (연속)", short: "볼륨 -", code: "!VOLUME_DOWN\\ VOLUME_DOWN+" },
+          { label: "음소거 (Mute)", short: "음소거", code: "MUTE" }
+        ]
+      },
+      {
+        group: "자이로 & 비활성",
+        items: [
+          { label: "길게: 자이로 켜기/끄기 토글", short: "자이로 토글", code: "NONE ^GYRO_OFF" },
+          { label: "자이로 토글 (즉시)", short: "자이로 토글", code: "^GYRO_OFF" },
+          { label: "자이로 영점 재보정 (홀드)", short: "영점 보정", code: "CALIBRATE" },
+          { label: "기능 없음 (비활성화)", short: "없음", code: "NONE" }
+        ]
+      }
     ];
 
-    const DEFAULT_STATE = {
-      activeTab: "tab-r",
-      selectedKey: "ZR",
-      stickSens: 360,
-      slowSens: 140,
-      deadzone: 0.18,
-      gyroMode: 1,
-      minGyro: 10,
-      maxGyro: 18,
-      bindings: {
-        "ZR": "LMOUSE",
-        "R": "RMOUSE",
-        "R3": "MMOUSE SPACE",
-        "N": "!SCROLLUP\\ SCROLLUP+",
-        "S": "!SCROLLDOWN\\ SCROLLDOWN+",
-        "W": "LEFT BMOUSE",
-        "E": "RIGHT FMOUSE",
-        "+": "ESC' LWINDOWS_ !TAB_",
-        "HOME": "CALIBRATE",
-        "RSR": "PLAY_PAUSE NONE",
-        "ZL": "LMOUSE",
-        "L": "RMOUSE",
-        "L3": "MMOUSE SPACE",
-        "UP": "!SCROLLUP\\ SCROLLUP+",
-        "DOWN": "!SCROLLDOWN\\ SCROLLDOWN+",
-        "LEFT": "LEFT BMOUSE",
-        "RIGHT": "RIGHT FMOUSE",
-        "-": "ESC' LWINDOWS_ !TAB_",
-        "CAPTURE": "CALIBRATE",
-        "LSR": "PLAY_PAUSE NONE",
-        "RSR,N": "!VOLUME_UP\\ VOLUME_UP+",
-        "RSR,S": "!VOLUME_DOWN\\ VOLUME_DOWN+",
-        "RSR,W": "BMOUSE",
-        "RSR,E": "FMOUSE",
-        "RSR,ZR": "ENTER",
-        "RSR,R": "BACKSPACE",
-        "RSR,R3": "MUTE",
-        "LSR,UP": "!VOLUME_UP\\ VOLUME_UP+",
-        "LSR,DOWN": "!VOLUME_DOWN\\ VOLUME_DOWN+",
-        "LSR,LEFT": "BMOUSE",
-        "LSR,RIGHT": "FMOUSE",
-        "LSR,ZL": "ENTER",
-        "LSR,L": "BACKSPACE",
-        "LSR,L3": "MUTE"
+    const FLAT_PRESETS = PRESET_GROUPS.flatMap(g => g.items);
+
+    const SINGLE_TOKENS = [
+      { label: "없음 (NONE)", code: "NONE" },
+      { label: "좌클릭 (LMOUSE)", code: "LMOUSE" },
+      { label: "우클릭 (RMOUSE)", code: "RMOUSE" },
+      { label: "휠클릭 (MMOUSE)", code: "MMOUSE" },
+      { label: "뒤로가기 (BMOUSE)", code: "BMOUSE" },
+      { label: "앞으로가기 (FMOUSE)", code: "FMOUSE" },
+      { label: "Space", code: "SPACE" },
+      { label: "Enter", code: "ENTER" },
+      { label: "Backspace", code: "BACKSPACE" },
+      { label: "ESC", code: "ESC" },
+      { label: "Tab", code: "TAB" },
+      { label: "← (LEFT)", code: "LEFT" },
+      { label: "→ (RIGHT)", code: "RIGHT" },
+      { label: "재생/일시정지", code: "PLAY_PAUSE" },
+      { label: "음소거 (MUTE)", code: "MUTE" },
+      { label: "자이로 토글 (^GYRO_OFF)", code: "^GYRO_OFF" }
+    ];
+
+    const BUTTON_META = {
+      "ZR":      { side: "R", label: "ZR 트리거", full: "ZR 버튼 (Joy-Con R 후면 트리거)" },
+      "R":       { side: "R", label: "R 숄더",   full: "R 버튼 (Joy-Con R 상단 숄더)" },
+      "R3":      { side: "R", label: "R 스틱",   full: "R 스틱 누르기 (R3)" },
+      "N":       { side: "R", label: "X 버튼",   full: "X 버튼 (상단 / 코드: N)" },
+      "S":       { side: "R", label: "B 버튼",   full: "B 버튼 (하단 / 코드: S)" },
+      "W":       { side: "R", label: "Y 버튼",   full: "Y 버튼 (좌측 / 코드: W)" },
+      "E":       { side: "R", label: "A 버튼",   full: "A 버튼 (우측 / 코드: E)" },
+      "+":       { side: "R", label: "+ 버튼",   full: "+ 버튼 (플러스)" },
+      "HOME":    { side: "R", label: "HOME",    full: "HOME 버튼 (홈)" },
+      "RSR":     { side: "R", label: "우측 SR",  full: "우측 SR (Fn 조합키 / 단독 탭)" },
+      "RSL":     { side: "R", label: "우측 SL",  full: "우측 SL (자이로 + 정밀 감속 홀드)" },
+
+      "ZL":      { side: "L", label: "ZL 트리거", full: "ZL 버튼 (Joy-Con L 후면 트리거)" },
+      "L":       { side: "L", label: "L 숄더",   full: "L 버튼 (Joy-Con L 상단 숄더)" },
+      "L3":      { side: "L", label: "L 스틱",   full: "L 스틱 누르기 (L3)" },
+      "UP":      { side: "L", label: "▲ 버튼",   full: "방향 버튼 ▲ (상단 / UP)" },
+      "DOWN":    { side: "L", label: "▼ 버튼",   full: "방향 버튼 ▼ (하단 / DOWN)" },
+      "LEFT":    { side: "L", label: "◀ 버튼",   full: "방향 버튼 ◀ (좌측 / LEFT)" },
+      "RIGHT":   { side: "L", label: "▶ 버튼",   full: "방향 버튼 ▶ (우측 / RIGHT)" },
+      "-":       { side: "L", label: "- 버튼",   full: "- 버튼 (마이너스)" },
+      "CAPTURE": { side: "L", label: "캡처",     full: "캡처 버튼 (CAPTURE)" },
+      "LSR":     { side: "L", label: "좌측 SR",  full: "좌측 SR (Fn 조합키 / 단독 탭)" },
+      "LSL":     { side: "L", label: "좌측 SL",  full: "좌측 SL (자이로 + 정밀 감속 홀드)" },
+
+      "RSR,N":   { side: "R", label: "SR+X",  full: "[우측] SR + X (상단)" },
+      "RSR,S":   { side: "R", label: "SR+B",  full: "[우측] SR + B (하단)" },
+      "RSR,W":   { side: "R", label: "SR+Y",  full: "[우측] SR + Y (좌측)" },
+      "RSR,E":   { side: "R", label: "SR+A",  full: "[우측] SR + A (우측)" },
+      "RSR,ZR":  { side: "R", label: "SR+ZR", full: "[우측] SR + ZR" },
+      "RSR,R":   { side: "R", label: "SR+R",  full: "[우측] SR + R" },
+      "RSR,R3":  { side: "R", label: "SR+R3", full: "[우측] SR + R3" },
+
+      "LSR,UP":    { side: "L", label: "SR+▲",  full: "[좌측] SR + ▲" },
+      "LSR,DOWN":  { side: "L", label: "SR+▼",  full: "[좌측] SR + ▼" },
+      "LSR,LEFT":  { side: "L", label: "SR+◀",  full: "[좌측] SR + ◀" },
+      "LSR,RIGHT": { side: "L", label: "SR+▶",  full: "[좌측] SR + ▶" },
+      "LSR,ZL":    { side: "L", label: "SR+ZL", full: "[좌측] SR + ZL" },
+      "LSR,L":     { side: "L", label: "SR+L",  full: "[좌측] SR + L" },
+      "LSR,L3":    { side: "L", label: "SR+L3", full: "[좌측] SR + L3" }
+    };
+
+    const MIRROR_PAIRS = {
+      "ZR": "ZL", "ZL": "ZR",
+      "R": "L", "L": "R",
+      "R3": "L3", "L3": "R3",
+      "N": "UP", "UP": "N",
+      "S": "DOWN", "DOWN": "S",
+      "W": "LEFT", "LEFT": "W",
+      "E": "RIGHT", "RIGHT": "E",
+      "+": "-", "-": "+",
+      "HOME": "CAPTURE", "CAPTURE": "HOME",
+      "RSR": "LSR", "LSR": "RSR",
+      "RSR,N": "LSR,UP", "LSR,UP": "RSR,N",
+      "RSR,S": "LSR,DOWN", "LSR,DOWN": "RSR,S",
+      "RSR,W": "LSR,LEFT", "LSR,LEFT": "RSR,W",
+      "RSR,E": "LSR,RIGHT", "LSR,RIGHT": "RSR,E",
+      "RSR,ZR": "LSR,ZL", "LSR,ZL": "RSR,ZR",
+      "RSR,R": "LSR,L", "LSR,L": "RSR,R",
+      "RSR,R3": "LSR,L3", "LSR,L3": "RSR,R3"
+    };
+
+    const LEFT_BASE_KEYS = ["ZL", "L", "-", "L3", "UP", "DOWN", "LEFT", "RIGHT", "CAPTURE", "LSL", "LSR"];
+    const RIGHT_BASE_KEYS = ["ZR", "R", "+", "N", "S", "W", "E", "R3", "HOME", "RSR", "RSL"];
+    const LEFT_CHORD_KEYS = ["LSR,ZL", "LSR,L", "LSR,L3", "LSR,UP", "LSR,DOWN", "LSR,LEFT", "LSR,RIGHT"];
+    const RIGHT_CHORD_KEYS = ["RSR,ZR", "RSR,R", "RSR,N", "RSR,S", "RSR,W", "RSR,E", "RSR,R3"];
+
+    const COMMON_CHORDS = {
+      "RSR": "PLAY_PAUSE NONE", "LSR": "PLAY_PAUSE NONE",
+      "RSR,N": "!VOLUME_UP\\ VOLUME_UP+", "LSR,UP": "!VOLUME_UP\\ VOLUME_UP+",
+      "RSR,S": "!VOLUME_DOWN\\ VOLUME_DOWN+", "LSR,DOWN": "!VOLUME_DOWN\\ VOLUME_DOWN+",
+      "RSR,W": "BMOUSE", "LSR,LEFT": "BMOUSE",
+      "RSR,E": "FMOUSE", "LSR,RIGHT": "FMOUSE",
+      "RSR,ZR": "ENTER", "LSR,ZL": "ENTER",
+      "RSR,R": "BACKSPACE", "LSR,L": "BACKSPACE",
+      "RSR,R3": "MUTE", "LSR,L3": "MUTE"
+    };
+
+    const PROFILES = {
+      hybrid: {
+        fileName: "JoyCon_Individual_Hybrid.txt",
+        stickMode: "AIM",
+        stickSens: 360,
+        slowSens: 140,
+        deadzone: 0.18,
+        gyroMode: 1,
+        minGyro: 10,
+        maxGyro: 18,
+        bindings: {
+          "ZR": "LMOUSE", "ZL": "LMOUSE",
+          "R": "RMOUSE", "L": "RMOUSE",
+          "R3": "MMOUSE SPACE", "L3": "MMOUSE SPACE",
+          "N": "!SCROLLUP\\ SCROLLUP+", "UP": "!SCROLLUP\\ SCROLLUP+",
+          "S": "!SCROLLDOWN\\ SCROLLDOWN+", "DOWN": "!SCROLLDOWN\\ SCROLLDOWN+",
+          "W": "LEFT BMOUSE", "LEFT": "LEFT BMOUSE",
+          "E": "RIGHT FMOUSE", "RIGHT": "RIGHT FMOUSE",
+          "+": "ESC' LWINDOWS_ !TAB_", "-": "ESC' LWINDOWS_ !TAB_",
+          "HOME": "NONE ^GYRO_OFF", "CAPTURE": "NONE ^GYRO_OFF",
+          ...COMMON_CHORDS
+        }
+      },
+      gyroscroll: {
+        fileName: "JoyCon_Individual_GyroScroll.txt",
+        stickMode: "SCROLL_WHEEL",
+        stickSens: 360,
+        slowSens: 140,
+        deadzone: 0.18,
+        gyroMode: 0,
+        minGyro: 10,
+        maxGyro: 18,
+        bindings: {
+          "ZR": "LMOUSE", "ZL": "LMOUSE",
+          "R": "RMOUSE", "L": "RMOUSE",
+          "R3": "MMOUSE SPACE", "L3": "MMOUSE SPACE",
+          "N": "SPACE BACKSPACE", "UP": "SPACE BACKSPACE",
+          "S": "ENTER", "DOWN": "ENTER",
+          "W": "BMOUSE", "LEFT": "BMOUSE",
+          "E": "FMOUSE", "RIGHT": "FMOUSE",
+          "+": "ESC' LWINDOWS_ !TAB_", "-": "ESC' LWINDOWS_ !TAB_",
+          "HOME": "NONE ^GYRO_OFF", "CAPTURE": "NONE ^GYRO_OFF",
+          ...COMMON_CHORDS
+        }
+      },
+      stickonly: {
+        fileName: "JoyCon_Individual_StickOnly.txt",
+        stickMode: "AIM",
+        stickSens: 360,
+        slowSens: 140,
+        deadzone: 0.18,
+        gyroMode: 2,
+        minGyro: 10,
+        maxGyro: 18,
+        bindings: {
+          "ZR": "LMOUSE", "ZL": "LMOUSE",
+          "R": "RMOUSE", "L": "RMOUSE",
+          "R3": "MMOUSE SPACE", "L3": "MMOUSE SPACE",
+          "N": "!SCROLLUP\\ SCROLLUP+", "UP": "!SCROLLUP\\ SCROLLUP+",
+          "S": "!SCROLLDOWN\\ SCROLLDOWN+", "DOWN": "!SCROLLDOWN\\ SCROLLDOWN+",
+          "W": "LEFT BMOUSE", "LEFT": "LEFT BMOUSE",
+          "E": "RIGHT FMOUSE", "RIGHT": "RIGHT FMOUSE",
+          "+": "ESC' LWINDOWS_ !TAB_", "-": "ESC' LWINDOWS_ !TAB_",
+          "HOME": "NONE ^GYRO_OFF", "CAPTURE": "NONE ^GYRO_OFF",
+          ...COMMON_CHORDS
+        }
       }
     };
 
-    const BUTTON_META = {
-      "ZR": "ZR 버튼 (Joy-Con R 후면 상단 트리거)",
-      "R": "R 버튼 (Joy-Con R 상단 숄더)",
-      "R3": "R 스틱 누르기 (R3)",
-      "N": "X 버튼 (상단 / 코드: N)",
-      "S": "B 버튼 (하단 / 코드: S)",
-      "W": "Y 버튼 (좌측 / 코드: W)",
-      "E": "A 버튼 (우측 / 코드: E)",
-      "+": "+ 버튼 (플러스)",
-      "HOME": "HOME 버튼 (홈)",
-      "RSR": "우측 SR 버튼 (레일 상단 / 조합키)",
-      "ZL": "ZL 버튼 (Joy-Con L 후면 상단 트리거)",
-      "L": "L 버튼 (Joy-Con L 상단 숄더)",
-      "L3": "L 스틱 누르기 (L3)",
-      "UP": "방향 버튼 ▲ (상단 / UP)",
-      "DOWN": "방향 버튼 ▼ (하단 / DOWN)",
-      "LEFT": "방향 버튼 ◀ (좌측 / LEFT)",
-      "RIGHT": "방향 버튼 ▶ (우측 / RIGHT)",
-      "-": "- 버튼 (마이너스)",
-      "CAPTURE": "캡처 버튼 (CAPTURE)",
-      "LSR": "좌측 SR 버튼 (레일 하단 / 조합키)",
-      "RSR,N": "[우측] SR + X (상단)",
-      "RSR,S": "[우측] SR + B (하단)",
-      "RSR,W": "[우측] SR + Y (좌측)",
-      "RSR,E": "[우측] SR + A (우측)",
-      "RSR,ZR": "[우측] SR + ZR",
-      "RSR,R": "[우측] SR + R",
-      "RSR,R3": "[우측] SR + R3",
-      "LSR,UP": "[좌측] SR + 방향키 ▲",
-      "LSR,DOWN": "[좌측] SR + 방향키 ▼",
-      "LSR,LEFT": "[좌측] SR + 방향키 ◀",
-      "LSR,RIGHT": "[좌측] SR + 방향키 ▶",
-      "LSR,ZL": "[좌측] SR + ZL",
-      "LSR,L": "[좌측] SR + L",
-      "LSR,L3": "[좌측] SR + L3"
+    function cloneState(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    const app = {
+      profileId: "hybrid",
+      activeTab: "map",
+      mapFilter: "R",
+      layer: "base",
+      shell: "neon",
+      uiTheme: "dark",
+      mirrorSync: true,
+      selectedKey: "ZR",
+      splitEditorOpen: false,
+      bridgeOnline: false,
+      engineRunning: false,
+      captureTarget: null,
+      simLogs: [
+        "[시뮬레이터] 좌측 조이콘 버튼을 선택하고 아래 테스트 버튼을 누르면 SDL2 엔진 동작을 미리 확인할 수 있습니다."
+      ],
+      drafts: {
+        hybrid: cloneState(PROFILES.hybrid),
+        gyroscroll: cloneState(PROFILES.gyroscroll),
+        stickonly: cloneState(PROFILES.stickonly)
+      },
+      dirtyByProfile: { hybrid: false, gyroscroll: false, stickonly: false },
+      handlesByProfile: { hybrid: null, gyroscroll: null, stickonly: null },
+      state: cloneState(PROFILES.hybrid)
     };
 
-    const TAB_GROUPS = {
-      "tab-r": ["ZR", "R", "R3", "N", "S", "W", "E", "+", "HOME", "RSR"],
-      "tab-l": ["ZL", "L", "L3", "UP", "DOWN", "LEFT", "RIGHT", "-", "CAPTURE", "LSR"],
-      "tab-chord": ["RSR,N", "RSR,S", "RSR,W", "RSR,E", "RSR,ZR", "RSR,R", "RSR,R3", "LSR,UP", "LSR,DOWN", "LSR,LEFT", "LSR,RIGHT", "LSR,ZL", "LSR,L", "LSR,L3"]
-    };
+    let pendingCapturedCode = null;
 
-    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-    let captureTargetKey = null;
-    let currentFileHandle = null;
+    function saveToLocalStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          profileId: app.profileId,
+          shell: app.shell,
+          uiTheme: app.uiTheme,
+          mirrorSync: app.mirrorSync,
+          drafts: app.drafts,
+          dirtyByProfile: app.dirtyByProfile
+        }));
+      } catch (e) {}
+    }
 
-    function parseConfigText(text) {
+    function loadFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.shell === "neon" || parsed.shell === "gray") app.shell = parsed.shell;
+        if (parsed.uiTheme === "dark" || parsed.uiTheme === "light") app.uiTheme = parsed.uiTheme;
+        if (typeof parsed.mirrorSync === "boolean") app.mirrorSync = parsed.mirrorSync;
+        if (parsed.drafts) {
+          ["hybrid", "gyroscroll", "stickonly"].forEach(id => {
+            if (parsed.drafts[id]) app.drafts[id] = parsed.drafts[id];
+          });
+        }
+        if (parsed.dirtyByProfile) {
+          ["hybrid", "gyroscroll", "stickonly"].forEach(id => {
+            app.dirtyByProfile[id] = Boolean(parsed.dirtyByProfile[id]);
+          });
+        }
+        if (parsed.profileId && PROFILES[parsed.profileId]) {
+          app.profileId = parsed.profileId;
+        }
+        app.state = app.drafts[app.profileId];
+      } catch (e) {}
+    }
+
+    function applyUiTheme() {
+      document.documentElement.setAttribute("data-theme", app.uiTheme);
+      document.getElementById("btnUiTheme").textContent = app.uiTheme === "dark" ? "라이트 UI" : "다크 UI";
+    }
+
+    function setDirty(flag) {
+      app.dirtyByProfile[app.profileId] = flag;
+      document.getElementById("filePill").classList.toggle("is-dirty", flag);
+      saveToLocalStorage();
+    }
+
+    function shortLabelFor(code) {
+      const hit = FLAT_PRESETS.find(p => p.code.toUpperCase() === (code || "").toUpperCase());
+      if (hit) return hit.short;
+      return code || "NONE";
+    }
+
+    function longLabelFor(code) {
+      const hit = FLAT_PRESETS.find(p => p.code.toUpperCase() === (code || "").toUpperCase());
+      if (hit) return hit.label;
+      return `사용자 지정 (${code || "NONE"})`;
+    }
+
+    function syncProfileUI() {
+      document.querySelectorAll(".profile-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.profile === app.profileId);
+      });
+      document.getElementById("fileNameLabel").textContent = app.state.fileName;
+      document.getElementById("filePill").classList.toggle("is-dirty", Boolean(app.dirtyByProfile[app.profileId]));
+    }
+
+    function switchProfile(id) {
+      app.drafts[app.profileId] = app.state;
+      app.profileId = id;
+      app.state = app.drafts[id];
+      syncProfileUI();
+      saveToLocalStorage();
+      document.getElementById("statusText").textContent = `${app.state.fileName} 프로필을 선택했습니다.`;
+      renderAll();
+    }
+
+    function resetCurrentProfile() {
+      app.drafts[app.profileId] = cloneState(PROFILES[app.profileId]);
+      app.state = app.drafts[app.profileId];
+      setDirty(false);
+      syncProfileUI();
+      document.getElementById("statusText").textContent = `${app.state.fileName} 설정이 기본값으로 초기화되었습니다.`;
+      renderAll();
+    }
+
+    function parseConfigText(text, fileName) {
       let baseMinGyro = 0;
       let baseMaxGyro = 0;
-      let holdMinGyro = 8;
-      let holdMaxGyro = 16;
+      let holdMinGyro = -1;
+      let holdMaxGyro = -1;
       let hasGyroOnSl = false;
-      const lines = text.split(/\r?\n/);
+      let parsedStickMode = "AIM";
 
+      const targetState = cloneState(PROFILES[app.profileId]);
+      if (fileName) targetState.fileName = fileName;
+
+      const lines = text.split(/\r?\n/);
       for (const raw of lines) {
         const line = raw.trim();
         if (!line || line.startsWith("#")) continue;
@@ -689,70 +1855,207 @@
         const key = line.slice(0, eqIdx).trim();
         let val = line.slice(eqIdx + 1).trim();
 
-        if (key === "STICK_SENS") state.stickSens = parseFloat(val) || 360;
-        else if (key === "RSL,STICK_SENS" || key === "LSL,STICK_SENS" || key === "RSR,STICK_SENS") state.slowSens = parseFloat(val) || 140;
-        else if (key === "STICK_DEADZONE_INNER") state.deadzone = parseFloat(val) || 0.18;
-        else if (key === "GYRO_ON" && (val === "LSL" || val === "RSL")) hasGyroOnSl = true;
-        else if (key === "MIN_GYRO_SENS") baseMinGyro = parseFloat(val) || 0;
-        else if (key === "MAX_GYRO_SENS") baseMaxGyro = parseFloat(val) || 0;
-        else if (key === "RSL,MIN_GYRO_SENS" || key === "LSL,MIN_GYRO_SENS" || key === "RSR,MIN_GYRO_SENS") holdMinGyro = parseFloat(val) || 0;
-        else if (key === "RSL,MAX_GYRO_SENS" || key === "LSL,MAX_GYRO_SENS" || key === "RSR,MAX_GYRO_SENS") holdMaxGyro = parseFloat(val) || 0;
-        else if (Object.prototype.hasOwnProperty.call(state.bindings, key)) {
+        if (key === "LEFT_STICK_MODE" || key === "RIGHT_STICK_MODE") {
+          if (val.toUpperCase().includes("SCROLL")) parsedStickMode = "SCROLL_WHEEL";
+          else parsedStickMode = "AIM";
+        } else if (key === "STICK_SENS") {
+          const n = parseFloat(val);
+          if (!Number.isNaN(n)) targetState.stickSens = n;
+        } else if (key === "RSL,STICK_SENS" || key === "LSL,STICK_SENS" || key === "RSR,STICK_SENS") {
+          const n = parseFloat(val);
+          if (!Number.isNaN(n)) targetState.slowSens = n;
+        } else if (key === "STICK_DEADZONE_INNER") {
+          const n = parseFloat(val);
+          if (!Number.isNaN(n)) targetState.deadzone = n;
+        } else if (key === "GYRO_ON" && (val === "LSL" || val === "RSL")) {
+          hasGyroOnSl = true;
+        } else if (key === "MIN_GYRO_SENS") {
+          baseMinGyro = parseFloat(val) || 0;
+        } else if (key === "MAX_GYRO_SENS") {
+          baseMaxGyro = parseFloat(val) || 0;
+        } else if (key === "RSL,MIN_GYRO_SENS" || key === "LSL,MIN_GYRO_SENS" || key === "RSR,MIN_GYRO_SENS") {
+          holdMinGyro = parseFloat(val) || 0;
+        } else if (key === "RSL,MAX_GYRO_SENS" || key === "LSL,MAX_GYRO_SENS" || key === "RSR,MAX_GYRO_SENS") {
+          holdMaxGyro = parseFloat(val) || 0;
+        } else if (Object.prototype.hasOwnProperty.call(targetState.bindings, key)) {
           if (val === "CALIBRATE CALIBRATE" || val === "^GYRO_OFF CALIBRATE") val = "^GYRO_OFF";
-          state.bindings[key] = val;
+          targetState.bindings[key] = val;
         }
       }
 
+      targetState.stickMode = parsedStickMode;
       if (hasGyroOnSl && baseMinGyro > 0) {
-        state.gyroMode = 1;
-        state.minGyro = baseMinGyro;
-        state.maxGyro = baseMaxGyro > 0 ? baseMaxGyro : 16;
+        targetState.gyroMode = 1;
+        targetState.minGyro = baseMinGyro;
+        targetState.maxGyro = baseMaxGyro > 0 ? baseMaxGyro : 18;
       } else if (baseMinGyro > 0) {
-        state.gyroMode = 0;
-        state.minGyro = baseMinGyro;
-        state.maxGyro = baseMaxGyro > 0 ? baseMaxGyro : 16;
+        targetState.gyroMode = 0;
+        targetState.minGyro = baseMinGyro;
+        targetState.maxGyro = baseMaxGyro > 0 ? baseMaxGyro : 18;
       } else if (holdMinGyro > 0) {
-        state.gyroMode = 1;
-        state.minGyro = holdMinGyro;
-        state.maxGyro = holdMaxGyro > 0 ? holdMaxGyro : 16;
+        targetState.gyroMode = 1;
+        targetState.minGyro = holdMinGyro;
+        targetState.maxGyro = holdMaxGyro > 0 ? holdMaxGyro : 18;
       } else {
-        state.gyroMode = 2;
+        targetState.gyroMode = 2;
       }
+
+      let detectedProfile = app.profileId;
+      const lowerName = (fileName || "").toLowerCase();
+      if (lowerName.includes("gyroscroll")) detectedProfile = "gyroscroll";
+      else if (lowerName.includes("stickonly")) detectedProfile = "stickonly";
+      else if (lowerName.includes("hybrid")) detectedProfile = "hybrid";
+      else if (parsedStickMode === "SCROLL_WHEEL") detectedProfile = "gyroscroll";
+      else if (targetState.gyroMode === 2) detectedProfile = "stickonly";
+      else detectedProfile = "hybrid";
+
+      app.profileId = detectedProfile;
+      app.drafts[detectedProfile] = targetState;
+      app.state = targetState;
+      setDirty(false);
+      syncProfileUI();
     }
 
-    function updateJoyConHighlight() {
-      document.getElementById("activeCodeBadge").textContent = "선택 코드: " + state.selectedKey;
-      document.querySelectorAll(".jc-btn").forEach(el => {
-        const k = el.getAttribute("data-k");
-        el.classList.toggle("active", k === state.selectedKey);
+    function updateBinding(key, code) {
+      app.state.bindings[key] = code;
+      if (app.mirrorSync && MIRROR_PAIRS[key]) {
+        const pair = MIRROR_PAIRS[key];
+        app.state.bindings[pair] = code;
+        document.getElementById("statusText").textContent = `${BUTTON_META[key].label} 및 대칭 버튼(${BUTTON_META[pair].label}) → ${shortLabelFor(code)} 로 변경됨`;
+      } else {
+        document.getElementById("statusText").textContent = `${BUTTON_META[key].label} → ${shortLabelFor(code)} 로 변경됨`;
+      }
+      setDirty(true);
+      renderAll();
+    }
+
+    function selectButton(key) {
+      if (app.layer === "chord") {
+        if (key === "N" || key === "S" || key === "W" || key === "E" || key === "ZR" || key === "R" || key === "R3") {
+          key = "RSR," + key;
+        } else if (key === "UP" || key === "DOWN" || key === "LEFT" || key === "RIGHT" || key === "ZL" || key === "L" || key === "L3") {
+          key = "LSR," + key;
+        }
+      }
+      app.selectedKey = key;
+      if (key.includes(",")) {
+        app.mapFilter = "CHORD";
+      } else if (BUTTON_META[key]) {
+        app.mapFilter = BUTTON_META[key].side;
+      }
+      logSim(`[선택] ${BUTTON_META[key] ? BUTTON_META[key].full : key} -> ${app.state.bindings[key] || (key.includes("SL") ? "SL 감도/자이로 홀드" : "NONE")}`);
+      renderAll();
+    }
+
+    function renderCallouts() {
+      const leftEl = document.getElementById("leftCallouts");
+      const rightEl = document.getElementById("rightCallouts");
+      const leftKeys = app.layer === "base" ? LEFT_BASE_KEYS : LEFT_CHORD_KEYS;
+      const rightKeys = app.layer === "base" ? RIGHT_BASE_KEYS : RIGHT_CHORD_KEYS;
+
+      const buildPill = (k) => {
+        const meta = BUTTON_META[k];
+        const isSl = (k === "LSL" || k === "RSL");
+        const actText = isSl
+          ? (app.state.gyroMode === 1 ? "자이로+정밀" : `정밀감속(${app.state.slowSens})`)
+          : shortLabelFor(app.state.bindings[k]);
+        const isActive = app.selectedKey === k;
+        return `
+          <button type="button" class="callout-pill ${isActive ? "active" : ""}" data-call="${k}" title="${meta.full}">
+            <span class="callout-key">${meta.label}</span>
+            <span class="callout-action">${actText}</span>
+          </button>
+        `;
+      };
+
+      leftEl.innerHTML = leftKeys.map(buildPill).join("");
+      rightEl.innerHTML = rightKeys.map(buildPill).join("");
+
+      document.querySelectorAll("[data-call]").forEach(el => {
+        el.addEventListener("click", () => selectButton(el.dataset.call));
       });
     }
 
-    function renderQuickEditor() {
-      const k = state.selectedKey;
-      document.getElementById("selectedBtnTitle").textContent = "선택됨: " + (BUTTON_META[k] || k);
+    function updateJoyConVisual() {
+      const isNeon = app.shell === "neon";
+      document.getElementById("leftBodyFill").setAttribute("fill", isNeon ? "url(#gradLeftBlue)" : "url(#gradGrayBody)");
+      document.getElementById("rightBodyFill").setAttribute("fill", isNeon ? "url(#gradRightRed)" : "url(#gradGrayBody)");
+      document.getElementById("tabLSL").setAttribute("fill", isNeon ? "#69c3ed" : "#7c828a");
+      document.getElementById("tabLSR").setAttribute("fill", isNeon ? "#69c3ed" : "#7c828a");
+      document.getElementById("tabRSR").setAttribute("fill", isNeon ? "#f16e5f" : "#7c828a");
+      document.getElementById("tabRSL").setAttribute("fill", isNeon ? "#f16e5f" : "#7c828a");
+
+      document.getElementById("themeNeonBtn").classList.toggle("active", isNeon);
+      document.getElementById("themeGrayBtn").classList.toggle("active", !isNeon);
+
+      const chordMode = app.layer === "chord";
+      const chordTargets = new Set(["N", "S", "W", "E", "ZR", "R", "R3", "UP", "DOWN", "LEFT", "RIGHT", "ZL", "L", "L3"]);
+      const selBaseKey = app.selectedKey.includes(",") ? app.selectedKey.split(",")[1] : app.selectedKey;
+
+      document.querySelectorAll(".svg-jc-btn").forEach(el => {
+        const k = el.dataset.k;
+        const isMod = chordMode && (k === "LSR" || k === "RSR");
+        const isDimmed = chordMode && !isMod && !chordTargets.has(k);
+        el.classList.toggle("chord-mod", isMod);
+        el.classList.toggle("dimmed", isDimmed);
+        el.classList.toggle("active", !isDimmed && k === selBaseKey);
+      });
+    }
+
+    function renderInspector() {
+      const k = app.selectedKey;
+      const meta = BUTTON_META[k] || { label: k, full: k };
+      document.getElementById("selCodeBadge").textContent = k;
+      document.getElementById("selBtnName").textContent = meta.full;
+
+      const isSl = (k === "LSL" || k === "RSL");
+      document.getElementById("slSpecialNotice").style.display = isSl ? "block" : "none";
+      document.getElementById("normalBindingControls").style.display = isSl ? "none" : "block";
+      document.getElementById("btnToggleSplit").style.display = isSl ? "none" : "inline-flex";
+      if (isSl) return;
+
+      const curCode = app.state.bindings[k] || "NONE";
       const sel = document.getElementById("quickPresetSelect");
-      const curVal = state.bindings[k] || "NONE";
-
-      sel.innerHTML = PRESETS.map(p =>
-        `<option value="${p.code.replace(/"/g, '&quot;')}" ${p.code === curVal ? "selected" : ""}>${p.label} [${p.code}]</option>`
+      let html = PRESET_GROUPS.map(g =>
+        `<optgroup label="${g.group}">` +
+        g.items.map(it => `<option value="${it.code.replace(/"/g, "&quot;")}" ${it.code === curCode ? "selected" : ""}>${it.label} [${it.code}]</option>`).join("") +
+        `</optgroup>`
       ).join("");
+      if (!FLAT_PRESETS.some(p => p.code === curCode)) {
+        html += `<optgroup label="사용자 지정"><option value="${curCode.replace(/"/g, "&quot;")}" selected>직접 지정 [${curCode}]</option></optgroup>`;
+      }
+      sel.innerHTML = html;
 
-      if (!PRESETS.some(p => p.code === curVal)) {
-        sel.innerHTML += `<option value="${curVal.replace(/"/g, '&quot;')}" selected>직접 지정 [${curVal}]</option>`;
+      const splitBox = document.getElementById("splitEditorBox");
+      splitBox.style.display = app.splitEditorOpen ? "grid" : "none";
+      if (app.splitEditorOpen) {
+        const parts = curCode.includes("\\") ? [curCode, "NONE"] : curCode.split(/\s+/);
+        const tapVal = parts[0] || "NONE";
+        const holdVal = parts[1] || "NONE";
+        const buildOpts = (val) => {
+          let o = SINGLE_TOKENS.map(t => `<option value="${t.code}" ${t.code === val ? "selected" : ""}>${t.label}</option>`).join("");
+          if (!SINGLE_TOKENS.some(t => t.code === val)) {
+            o += `<option value="${val.replace(/"/g, "&quot;")}" selected>${val}</option>`;
+          }
+          return o;
+        };
+        document.getElementById("selTapAction").innerHTML = buildOpts(tapVal);
+        document.getElementById("selHoldAction").innerHTML = buildOpts(holdVal);
       }
     }
 
     function generateConfigText() {
-      const baseMin = state.gyroMode === 0 ? state.minGyro : 0;
-      const baseMax = state.gyroMode === 0 ? state.maxGyro : 0;
-      const holdMin = state.gyroMode === 1 ? state.minGyro : 0;
-      const holdMax = state.gyroMode === 1 ? state.maxGyro : 0;
-      const b = state.bindings;
+      const s = app.state;
+      const b = s.bindings;
+      const baseMin = s.gyroMode === 0 ? s.minGyro : 0;
+      const baseMax = s.gyroMode === 0 ? s.maxGyro : 0;
+      const holdMin = s.gyroMode === 1 ? s.minGyro : 0;
+      const holdMax = s.gyroMode === 1 ? s.maxGyro : 0;
+      const isScroll = s.stickMode === "SCROLL_WHEEL";
 
       const lines = [
         "# =============================================================================",
-        "# [Nintendo Switch 1 Left / Right Joy-Con] Individual Hybrid Mouse Config",
+        `# [Nintendo Switch 1 Left / Right Joy-Con] ${s.fileName}`,
         "# Generated by 조이콘_버튼_커스텀_GUI.html",
         "# =============================================================================",
         "RESET_MAPPINGS",
@@ -766,19 +2069,42 @@
         "GYRO_SPACE = PLAYER_TURN",
         `MIN_GYRO_SENS = ${baseMin}`,
         `MAX_GYRO_SENS = ${baseMax}`,
-        "MIN_GYRO_THRESHOLD = 0.5",
-        "MAX_GYRO_THRESHOLD = 60",
-        "GYRO_SMOOTH_THRESHOLD = 1.0",
-        "GYRO_CUTOFF_RECOVERY = 0",
+        ...(s.gyroMode === 2 ? [
+          "LSL,MIN_GYRO_SENS = 0",
+          "LSL,MAX_GYRO_SENS = 0",
+          "RSL,MIN_GYRO_SENS = 0",
+          "RSL,MAX_GYRO_SENS = 0"
+        ] : []),
+        ...(s.gyroMode !== 2 ? [
+          "MIN_GYRO_THRESHOLD = 0.5",
+          "MAX_GYRO_THRESHOLD = 60",
+          "GYRO_SMOOTH_THRESHOLD = 1.0",
+          "GYRO_CUTOFF_RECOVERY = 0"
+        ] : []),
         "",
-        "LEFT_STICK_MODE = AIM",
-        "RIGHT_STICK_MODE = AIM",
-        `STICK_SENS = ${state.stickSens}`,
-        "STICK_POWER = 1.5",
-        "STICK_ACCELERATION_RATE = 1.2",
-        "STICK_ACCELERATION_CAP = 2.5",
-        `STICK_DEADZONE_INNER = ${Number(state.deadzone).toFixed(2)}`,
-        "STICK_DEADZONE_OUTER = 0.10",
+        `LEFT_STICK_MODE = ${s.stickMode}`,
+        `RIGHT_STICK_MODE = ${s.stickMode}`,
+        ...(isScroll ? [
+          `STICK_DEADZONE_INNER = ${Number(s.deadzone).toFixed(2)}`,
+          "STICK_DEADZONE_OUTER = 0.10",
+          "",
+          "LUP    = !SCROLLUP\\ SCROLLUP+",
+          "LDOWN  = !SCROLLDOWN\\ SCROLLDOWN+",
+          "LLEFT  = !LEFT\\ LEFT+",
+          "LRIGHT = !RIGHT\\ RIGHT+",
+          "",
+          "RUP    = !SCROLLUP\\ SCROLLUP+",
+          "RDOWN  = !SCROLLDOWN\\ SCROLLDOWN+",
+          "RLEFT  = !LEFT\\ LEFT+",
+          "RRIGHT = !RIGHT\\ RIGHT+"
+        ] : [
+          `STICK_SENS = ${s.stickSens}`,
+          "STICK_POWER = 1.5",
+          "STICK_ACCELERATION_RATE = 1.2",
+          "STICK_ACCELERATION_CAP = 2.5",
+          `STICK_DEADZONE_INNER = ${Number(s.deadzone).toFixed(2)}`,
+          "STICK_DEADZONE_OUTER = 0.10"
+        ]),
         "",
         `ZL = ${b["ZL"]}`,
         `ZR = ${b["ZR"]}`,
@@ -798,16 +2124,16 @@
         "",
         "LSL = NONE",
         "RSL = NONE",
-        ...(state.gyroMode === 1 ? [
+        ...(s.gyroMode === 1 ? [
           `LSL,MIN_GYRO_SENS = ${holdMin}`,
           `LSL,MAX_GYRO_SENS = ${holdMax}`,
           `RSL,MIN_GYRO_SENS = ${holdMin}`,
           `RSL,MAX_GYRO_SENS = ${holdMax}`
         ] : []),
-        `LSL,STICK_SENS = ${state.slowSens}`,
-        `RSL,STICK_SENS = ${state.slowSens}`,
+        `LSL,STICK_SENS = ${s.slowSens}`,
+        `RSL,STICK_SENS = ${s.slowSens}`,
         "",
-        `LSR = ${b["LSR"]}`,
+        `LSR       = ${b["LSR"]}`,
         `LSR,UP    = ${b["LSR,UP"]}`,
         `LSR,DOWN  = ${b["LSR,DOWN"]}`,
         `LSR,LEFT  = ${b["LSR,LEFT"]}`,
@@ -816,7 +2142,7 @@
         `LSR,L     = ${b["LSR,L"]}`,
         `LSR,L3    = ${b["LSR,L3"]}`,
         "",
-        `RSR = ${b["RSR"]}`,
+        `RSR       = ${b["RSR"]}`,
         `RSR,N     = ${b["RSR,N"]}`,
         `RSR,S     = ${b["RSR,S"]}`,
         `RSR,W     = ${b["RSR,W"]}`,
@@ -833,319 +2159,423 @@
       return lines.join("\r\n");
     }
 
-    function renderTabContent() {
-      const area = document.getElementById("tabContentArea");
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        const isAct = btn.getAttribute("data-tab") === state.activeTab;
-        btn.className = isAct
-          ? "tab-btn px-3 py-1.5 rounded-t-lg text-xs font-bold bg-[var(--card)] text-[var(--foreground)] border-t border-x border-[var(--border)]"
-          : "tab-btn px-3 py-1.5 rounded-t-lg text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
-      });
+    function buildCurveSvg() {
+      const dz = Number(app.state.deadzone);
+      const xDz = Math.round(14 + dz * 130);
+      const sensNorm = Math.min(1, app.state.stickSens / 1000);
+      const yMax = Math.round(62 - sensNorm * 48);
+      const slowNorm = Math.min(1, app.state.slowSens / 1000);
+      const ySlow = Math.round(62 - slowNorm * 48);
+      return `
+        <svg width="170" height="72" viewBox="0 0 170 72" style="flex-shrink:0;">
+          <rect x="14" y="8" width="146" height="54" rx="4" fill="none" stroke="currentColor" stroke-opacity="0.2" />
+          <rect x="14" y="8" width="${Math.max(4, xDz - 14)}" height="54" fill="currentColor" fill-opacity="0.08" />
+          <path d="M 14 62 L ${xDz} 62 Q ${Math.round((xDz + 160) / 2)} ${Math.round(62 - (62 - yMax) * 0.25)}, 160 ${yMax}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M 14 62 L ${xDz} 62 Q ${Math.round((xDz + 160) / 2)} ${Math.round(62 - (62 - ySlow) * 0.25)}, 160 ${ySlow}" fill="none" stroke="#10b981" stroke-width="1.8" stroke-dasharray="4 3" />
+          <text x="${xDz}" y="70" font-size="9" fill="currentColor" opacity="0.65" text-anchor="middle">${Math.round(dz * 100)}%</text>
+        </svg>
+      `;
+    }
 
-      if (state.activeTab === "tab-r" || state.activeTab === "tab-l" || state.activeTab === "tab-chord") {
-        const keys = TAB_GROUPS[state.activeTab];
-        area.innerHTML = `<div class="space-y-1.5">` + keys.map(k => {
-          const curVal = state.bindings[k] || "NONE";
-          const isSelected = state.selectedKey === k;
-          let optionsHtml = PRESETS.map(p =>
-            `<option value="${p.code.replace(/"/g, '&quot;')}" ${p.code === curVal ? "selected" : ""}>${p.label} [${p.code}]</option>`
-          ).join("");
-          if (!PRESETS.some(p => p.code === curVal)) {
-            optionsHtml += `<option value="${curVal.replace(/"/g, '&quot;')}" selected>직접 지정 [${curVal}]</option>`;
-          }
-          return `
-            <div class="flex items-center justify-between gap-2 p-1.5 rounded-lg border ${
-              isSelected ? "border-[var(--primary)] bg-[var(--secondary)]" : "border-[var(--border)] bg-[var(--background)]"
-            }">
-              <span class="text-xs font-semibold w-48 truncate" title="${BUTTON_META[k]}">${BUTTON_META[k]}</span>
-              <select data-row-select="${k}" class="flex-1 px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs">
-                ${optionsHtml}
-              </select>
-              <button data-row-cap="${k}" class="px-2 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs hover:opacity-80">
-                키 입력
+    function renderTabBody() {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === app.activeTab));
+      const body = document.getElementById("tabBody");
+
+      if (app.activeTab === "map") {
+        const rKeys = ["ZR", "R", "R3", "N", "S", "W", "E", "+", "HOME", "RSR"];
+        const lKeys = ["ZL", "L", "L3", "UP", "DOWN", "LEFT", "RIGHT", "-", "CAPTURE", "LSR"];
+        const chordKeys = [...RIGHT_CHORD_KEYS, ...LEFT_CHORD_KEYS];
+        let keys = rKeys;
+        if (app.mapFilter === "L") keys = lKeys;
+        else if (app.mapFilter === "CHORD") keys = chordKeys;
+        else if (app.mapFilter === "ALL") keys = [...rKeys, ...lKeys, ...chordKeys];
+
+        body.innerHTML = `
+          <div class="subfilter-row">
+            <div class="chip-group">
+              <button type="button" class="chip ${app.mapFilter === "R" ? "active" : ""}" data-filter="R">우측 조이콘 (R)</button>
+              <button type="button" class="chip ${app.mapFilter === "L" ? "active" : ""}" data-filter="L">좌측 조이콘 (L)</button>
+              <button type="button" class="chip ${app.mapFilter === "CHORD" ? "active" : ""}" data-filter="CHORD">SR 조합 (Fn 레이어)</button>
+              <button type="button" class="chip ${app.mapFilter === "ALL" ? "active" : ""}" data-filter="ALL">전체 (34)</button>
+            </div>
+          </div>
+          <div class="mapping-list">
+            ${keys.map(k => {
+              const meta = BUTTON_META[k];
+              const code = app.state.bindings[k] || "NONE";
+              return `
+                <div class="mapping-row ${app.selectedKey === k ? "selected" : ""}" data-row="${k}">
+                  <div class="row-meta">
+                    <span class="row-key-tag">${meta.label}</span>
+                    <span class="row-name">${k}</span>
+                  </div>
+                  <div class="row-action-summary">
+                    <strong>${longLabelFor(code)}</strong>
+                    <span class="raw-code">${code}</span>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-row-cap="${k}">키 입력</button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+
+        body.querySelectorAll("[data-filter]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            app.mapFilter = btn.dataset.filter;
+            renderTabBody();
+          });
+        });
+
+        body.querySelectorAll("[data-row]").forEach(row => {
+          row.addEventListener("click", e => {
+            if (e.target.closest("[data-row-cap]")) return;
+            const k = row.dataset.row;
+            if (k.includes(",") && app.layer !== "chord") app.layer = "chord";
+            else if (!k.includes(",") && app.layer !== "base") app.layer = "base";
+            syncLayerToolbar();
+            selectButton(k);
+          });
+        });
+
+        body.querySelectorAll("[data-row-cap]").forEach(btn => {
+          btn.addEventListener("click", () => openCaptureModal(btn.dataset.rowCap));
+        });
+      } else if (app.activeTab === "sens") {
+        const s = app.state;
+        body.innerHTML = `
+          <div class="sens-section">
+            <h3>1. 아날로그 스틱 작동 방식 &amp; 감도</h3>
+            <div class="radio-cards" style="grid-template-columns: 1fr 1fr;">
+              <button type="button" class="radio-card ${s.stickMode === "AIM" ? "active" : ""}" data-stickmode="AIM">
+                <strong>마우스 커서 이동 (AIM)</strong>
+                <span>모드 1·3 기본 · 스틱으로 포인터 이동</span>
+              </button>
+              <button type="button" class="radio-card ${s.stickMode === "SCROLL_WHEEL" ? "active" : ""}" data-stickmode="SCROLL_WHEEL">
+                <strong>페이지 스크롤 휠 (SCROLL_WHEEL)</strong>
+                <span>모드 2 전용 · 스틱 상하로 웹 스크롤</span>
               </button>
             </div>
-          `;
-        }).join("") + `</div>`;
-
-        area.querySelectorAll("select[data-row-select]").forEach(sel => {
-          sel.addEventListener("change", () => {
-            const k = sel.getAttribute("data-row-select");
-            state.bindings[k] = sel.value;
-            state.selectedKey = k;
-            document.getElementById("statusText").textContent = `${BUTTON_META[k]} → ${sel.value} 로 변경됨`;
-            renderAll();
-          });
-        });
-
-        area.querySelectorAll("button[data-row-cap]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            openCaptureModal(btn.getAttribute("data-row-cap"));
-          });
-        });
-      } else if (state.activeTab === "tab-sens") {
-        area.innerHTML = `
-          <div class="space-y-4 p-1">
-            <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2.5">
-              <div class="text-xs font-bold">1. 아날로그 스틱 마우스 속도 & 데드존 (L 스틱 / R 스틱)</div>
-              <div class="flex items-center justify-between gap-3">
-                <label class="text-xs text-[var(--muted-foreground)]">기본 스틱 속도 (STICK_SENS)</label>
-                <div class="flex items-center gap-2">
-                  <input id="rngStickSens" type="range" min="80" max="1000" step="20" value="${state.stickSens}" class="w-36" />
-                  <span id="valStickSens" class="text-xs font-mono font-bold w-10 text-right">${state.stickSens}</span>
-                </div>
-              </div>
-              <div class="flex items-center justify-between gap-3">
-                <label class="text-xs text-[var(--muted-foreground)]">SL 버튼(우:RSL / 좌:LSL) 정밀 모드 속도</label>
-                <div class="flex items-center gap-2">
-                  <input id="rngSlowSens" type="range" min="40" max="500" step="10" value="${state.slowSens}" class="w-36" />
-                  <span id="valSlowSens" class="text-xs font-mono font-bold w-10 text-right">${state.slowSens}</span>
-                </div>
-              </div>
-              <div class="flex items-center justify-between gap-3">
-                <label class="text-xs text-[var(--muted-foreground)]">스틱 중앙 데드존 (DEADZONE)</label>
-                <div class="flex items-center gap-2">
-                  <input id="rngDeadzone" type="range" min="0.05" max="0.40" step="0.01" value="${state.deadzone}" class="w-36" />
-                  <span id="valDeadzone" class="text-xs font-mono font-bold w-10 text-right">${Number(state.deadzone).toFixed(2)}</span>
-                </div>
+            <div class="slider-row">
+              <span class="slider-label">기본 스틱 속도 (STICK_SENS)</span>
+              <input id="rngStick" type="range" min="80" max="1000" step="20" value="${s.stickSens}" ${s.stickMode === "SCROLL_WHEEL" ? "disabled" : ""} />
+              <span class="slider-value" id="valStick">${s.stickSens} deg/s</span>
+            </div>
+            <div class="slider-row">
+              <span class="slider-label">SL 홀드 정밀 감속 (LSL/RSL)</span>
+              <input id="rngSlow" type="range" min="40" max="500" step="10" value="${s.slowSens}" />
+              <span class="slider-value" id="valSlow">${s.slowSens} deg/s</span>
+            </div>
+            <div class="slider-row">
+              <span class="slider-label">중앙 데드존 (DEADZONE)</span>
+              <input id="rngDz" type="range" min="0.05" max="0.40" step="0.01" value="${s.deadzone}" />
+              <span class="slider-value" id="valDz">${Math.round(s.deadzone * 100)}% (${Number(s.deadzone).toFixed(2)})</span>
+            </div>
+            <div class="curve-box">
+              ${buildCurveSvg()}
+              <div class="curve-caption">
+                <div><strong style="color:var(--primary);">━━ 기본 곡선</strong>: 데드존 ${Math.round(s.deadzone * 100)}% 이후 지수 1.5 가속 적용</div>
+                <div><strong style="color:#10b981;">┄┄ SL 홀드 감속</strong>: 정밀 클릭 시 속도 ${s.slowSens}로 자동 전환</div>
               </div>
             </div>
+          </div>
 
-            <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2.5">
-              <div class="text-xs font-bold">2. 자이로(모션) 에어마우스 활성화 방식 (SL 버튼: 우 RSL / 좌 LSL)</div>
-              <select id="selGyroMode" class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs">
-                <option value="0" ${state.gyroMode === 0 ? "selected" : ""}>항상 자이로 켜기 (상시 에어마우스 + SL 버튼 누르면 커서 고정/정밀모드)</option>
-                <option value="1" ${state.gyroMode === 1 ? "selected" : ""}>SL 버튼(우:RSL / 좌:LSL)을 누르고 있는 동안만 자이로 켜기 [기본 추천]</option>
-                <option value="2" ${state.gyroMode === 2 ? "selected" : ""}>자이로 완전히 끄기 (아날로그 스틱 전용)</option>
-              </select>
-              <div class="flex items-center justify-between gap-3">
-                <label class="text-xs text-[var(--muted-foreground)]">자이로 최소 감도 (MIN_GYRO_SENS)</label>
-                <div class="flex items-center gap-2">
-                  <input id="rngMinGyro" type="range" min="1" max="30" step="1" value="${state.minGyro}" class="w-36" />
-                  <span id="valMinGyro" class="text-xs font-mono font-bold w-10 text-right">${state.minGyro}</span>
-                </div>
-              </div>
-              <div class="flex items-center justify-between gap-3">
-                <label class="text-xs text-[var(--muted-foreground)]">자이로 최대 감도 (MAX_GYRO_SENS)</label>
-                <div class="flex items-center gap-2">
-                  <input id="rngMaxGyro" type="range" min="2" max="50" step="1" value="${state.maxGyro}" class="w-36" />
-                  <span id="valMaxGyro" class="text-xs font-mono font-bold w-10 text-right">${state.maxGyro}</span>
-                </div>
-              </div>
+          <div class="sens-section">
+            <h3>2. 자이로 에어마우스 활성화 방식</h3>
+            <div class="radio-cards">
+              <button type="button" class="radio-card ${s.gyroMode === 1 ? "active" : ""}" data-gyromode="1">
+                <strong>SL 홀드 시 활성화 (추천)</strong>
+                <span>평소 고정 · SL 누를 때만 에어마우스</span>
+              </button>
+              <button type="button" class="radio-card ${s.gyroMode === 0 ? "active" : ""}" data-gyromode="0">
+                <strong>항상 자이로 켜기</strong>
+                <span>상시 에어마우스 (모드 2 기본)</span>
+              </button>
+              <button type="button" class="radio-card ${s.gyroMode === 2 ? "active" : ""}" data-gyromode="2">
+                <strong>자이로 완전히 끄기</strong>
+                <span>아날로그 스틱 전용 (모드 3 기본)</span>
+              </button>
+            </div>
+            <div class="slider-row">
+              <span class="slider-label">자이로 최소 감도 (MIN_GYRO_SENS)</span>
+              <input id="rngMinG" type="range" min="1" max="30" step="1" value="${s.minGyro}" ${s.gyroMode === 2 ? "disabled" : ""} />
+              <span class="slider-value" id="valMinG">${s.minGyro}</span>
+            </div>
+            <div class="slider-row">
+              <span class="slider-label">자이로 최대 감도 (MAX_GYRO_SENS)</span>
+              <input id="rngMaxG" type="range" min="2" max="50" step="1" value="${s.maxGyro}" ${s.gyroMode === 2 ? "disabled" : ""} />
+              <span class="slider-value" id="valMaxG">${s.maxGyro}</span>
             </div>
           </div>
         `;
 
-        document.getElementById("rngStickSens").addEventListener("input", e => {
-          state.stickSens = Number(e.target.value);
-          document.getElementById("valStickSens").textContent = state.stickSens;
+        body.querySelectorAll("[data-stickmode]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            app.state.stickMode = btn.dataset.stickmode;
+            setDirty(true);
+            renderAll();
+          });
         });
-        document.getElementById("rngSlowSens").addEventListener("input", e => {
-          state.slowSens = Number(e.target.value);
-          document.getElementById("valSlowSens").textContent = state.slowSens;
+        body.querySelectorAll("[data-gyromode]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            app.state.gyroMode = Number(btn.dataset.gyromode);
+            setDirty(true);
+            renderAll();
+          });
         });
-        document.getElementById("rngDeadzone").addEventListener("input", e => {
-          state.deadzone = Number(e.target.value);
-          document.getElementById("valDeadzone").textContent = state.deadzone.toFixed(2);
+
+        document.getElementById("rngStick").addEventListener("input", e => {
+          app.state.stickSens = Number(e.target.value);
+          setDirty(true);
+          renderTabBody();
         });
-        document.getElementById("selGyroMode").addEventListener("change", e => {
-          state.gyroMode = Number(e.target.value);
+        document.getElementById("rngSlow").addEventListener("input", e => {
+          app.state.slowSens = Number(e.target.value);
+          setDirty(true);
+          renderTabBody();
         });
-        document.getElementById("rngMinGyro").addEventListener("input", e => {
-          state.minGyro = Number(e.target.value);
-          document.getElementById("valMinGyro").textContent = state.minGyro;
+        document.getElementById("rngDz").addEventListener("input", e => {
+          app.state.deadzone = Number(e.target.value);
+          setDirty(true);
+          renderTabBody();
         });
-        document.getElementById("rngMaxGyro").addEventListener("input", e => {
-          state.maxGyro = Number(e.target.value);
-          document.getElementById("valMaxGyro").textContent = state.maxGyro;
+        document.getElementById("rngMinG").addEventListener("input", e => {
+          app.state.minGyro = Number(e.target.value);
+          setDirty(true);
+          document.getElementById("valMinG").textContent = app.state.minGyro;
         });
-      } else if (state.activeTab === "tab-code") {
-        area.innerHTML = `
-          <textarea readonly class="w-full h-full p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-mono text-xs leading-relaxed resize-none">${generateConfigText()}</textarea>
+        document.getElementById("rngMaxG").addEventListener("input", e => {
+          app.state.maxGyro = Number(e.target.value);
+          setDirty(true);
+          document.getElementById("valMaxG").textContent = app.state.maxGyro;
+        });
+      } else if (app.activeTab === "sim") {
+        const k = app.selectedKey;
+        const bind = app.state.bindings[k] || "NONE";
+        body.innerHTML = `
+          <div class="sens-section">
+            <h3>현재 선택 버튼 동작 테스트 (${BUTTON_META[k] ? BUTTON_META[k].label : k})</h3>
+            <p style="margin:0; font-size:12px; color:var(--muted-foreground);">
+              SDL2 내장 엔진이 현재 설정(<span class="raw-code">${bind}</span>)을 어떻게 해석해 Windows 입력으로 보내는지 시뮬레이션합니다.
+            </p>
+            <div class="sim-grid">
+              <button type="button" class="btn" id="btnSimTap">짧게 탭 시뮬레이션 (0.1초)</button>
+              <button type="button" class="btn" id="btnSimHold">길게 누름 시뮬레이션 (0.4초+)</button>
+              <button type="button" class="btn" id="btnSimSl">SL 홀드(자이로+감속) 테스트</button>
+              <button type="button" class="btn" id="btnSimClear">로그 지우기</button>
+            </div>
+          </div>
+          <div class="sim-log" id="simLogBox">
+            ${app.simLogs.map(l => `<div>${l}</div>`).join("")}
+          </div>
         `;
+        document.getElementById("btnSimTap").addEventListener("click", () => simulateKey(k, "tap"));
+        document.getElementById("btnSimHold").addEventListener("click", () => simulateKey(k, "hold"));
+        document.getElementById("btnSimSl").addEventListener("click", () => {
+          const modeTxt = app.state.gyroMode === 1
+            ? `자이로 활성화 (${app.state.minGyro}~${app.state.maxGyro}) + 스틱 정밀감속 (${app.state.slowSens})`
+            : `스틱 정밀감속 (${app.state.slowSens})`;
+          logSim(`[SL 홀드 ON] ${modeTxt}`);
+          renderTabBody();
+        });
+        document.getElementById("btnSimClear").addEventListener("click", () => {
+          app.simLogs = ["[시뮬레이터] 로그가 초기화되었습니다."];
+          renderTabBody();
+        });
+      } else if (app.activeTab === "code") {
+        body.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span style="font-size:12px; color:var(--muted-foreground);">대상 파일: <strong>${app.state.fileName}</strong></span>
+            <button type="button" class="btn btn-sm" id="btnCopyInTab">클립보드 복사</button>
+          </div>
+          <textarea readonly class="code-viewer">${generateConfigText()}</textarea>
+        `;
+        document.getElementById("btnCopyInTab").addEventListener("click", copyGeneratedCode);
       }
     }
 
-    // Bind clicks on the realistic Joy-Con (L) / (R) CSS buttons
-    document.querySelectorAll(".jc-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const k = btn.getAttribute("data-k");
-        if (k === "RSL" || k === "LSL") {
-          state.activeTab = "tab-sens";
-          document.getElementById("statusText").textContent = `${k} (SL) 버튼은 [스틱 & 자이로 감도] 탭에서 누르는 동안 자이로 활성화 및 정밀 모드를 담당합니다.`;
-          renderAll();
-          return;
-        }
-        state.selectedKey = k;
-        if (TAB_GROUPS["tab-r"].includes(k)) state.activeTab = "tab-r";
-        else if (TAB_GROUPS["tab-l"].includes(k)) state.activeTab = "tab-l";
-        document.getElementById("statusText").textContent = `선택된 물리 버튼: ${BUTTON_META[k] || k}`;
-        renderAll();
-      });
-    });
-
-    function openCaptureModal(key) {
-      captureTargetKey = key;
-      document.getElementById("captureModalTitle").textContent = "키 입력 대기 - " + (BUTTON_META[key] || key);
-      document.getElementById("captureKeyPreview").textContent = "키 입력 대기 중...";
-      document.getElementById("captureModal").classList.remove("hidden");
+    function logSim(msg) {
+      app.simLogs.push(msg);
+      if (app.simLogs.length > 40) app.simLogs.shift();
     }
 
-    function mapDomKeyToJsm(e) {
+    function simulateKey(key, kind) {
+      if (key === "LSL" || key === "RSL") {
+        logSim(`[${key}] SL 버튼 홀드 -> 정밀 감속(${app.state.slowSens}) ${app.state.gyroMode === 1 ? "+ 자이로 ON" : ""}`);
+      } else {
+        const expr = (app.state.bindings[key] || "NONE").trim();
+        if (expr.includes("LWINDOWS_") && expr.includes("!TAB_")) {
+          logSim(kind === "tap" ? `[짧게 탭] ${key} -> ESC 입력` : `[길게 누름] ${key} -> Win + Tab (작업 보기)`);
+        } else if (expr.endsWith("+") && expr.includes("\\")) {
+          logSim(`[연속 입력] ${key} -> ${expr.split(" ").pop().replace("+", "")} 반복 전송`);
+        } else if (expr.includes("\\") && expr.includes("!")) {
+          logSim(`[단축키 조합] ${key} -> ${expr}`);
+        } else {
+          const parts = expr.split(/\s+/);
+          if (parts.length === 2) {
+            const act = kind === "tap" ? parts[0] : parts[1];
+            logSim(act === "NONE" ? `[${kind === "tap" ? "짧게 탭" : "길게 누름"}] ${key} -> 동작 없음` : `[${kind === "tap" ? "짧게 탭" : "길게 누름"}] ${key} -> ${act}`);
+          } else {
+            logSim(`[즉시 입력] ${key} -> ${expr}`);
+          }
+        }
+      }
+      if (app.activeTab === "sim") renderTabBody();
+    }
+
+    function syncLayerToolbar() {
+      document.getElementById("layerBaseBtn").classList.toggle("active", app.layer === "base");
+      document.getElementById("layerChordBtn").classList.toggle("active", app.layer === "chord");
+    }
+
+    function renderAll() {
+      syncProfileUI();
+      updateJoyConVisual();
+      renderCallouts();
+      renderInspector();
+      renderTabBody();
+      document.getElementById("chkMirrorSync").checked = app.mirrorSync;
+      document.getElementById("mirrorIndicator").textContent = app.mirrorSync ? "좌·우 대칭 동기화 켜짐" : "좌·우 개별 편집 모드";
+    }
+
+    // Key + Modifier Capture Modal
+    function openCaptureModal(key) {
+      app.captureTarget = key;
+      pendingCapturedCode = null;
+      document.getElementById("captureTitle").textContent = `키·조합키 입력 - ${BUTTON_META[key] ? BUTTON_META[key].label : key}`;
+      document.getElementById("capturePreview").textContent = "키보드 키를 누르세요...";
+      document.getElementById("btnCaptureApply").disabled = true;
+      document.getElementById("captureModal").classList.add("open");
+    }
+
+    function closeCaptureModal() {
+      app.captureTarget = null;
+      document.getElementById("captureModal").classList.remove("open");
+    }
+
+    function mapSingleKey(e) {
       const k = e.key;
       if (/^[a-zA-Z0-9]$/.test(k)) return k.toUpperCase();
-      if (/^F([1-9]|1[0-2])$/.test(k)) return k.toUpperCase();
-      const map = {
-        "Enter": "ENTER",
-        " ": "SPACE",
-        "Backspace": "BACKSPACE",
-        "Tab": "TAB",
-        "ArrowUp": "UP",
-        "ArrowDown": "DOWN",
-        "ArrowLeft": "LEFT",
-        "ArrowRight": "RIGHT",
-        "PageUp": "PAGEUP",
-        "PageDown": "PAGEDOWN",
-        "Home": "HOME",
-        "End": "END",
-        "Insert": "INSERT",
-        "Delete": "DELETE",
-        "Shift": "LSHIFT",
-        "Control": "LCONTROL",
-        "Alt": "LALT",
-        "Meta": "LWINDOWS"
+      if (/^F([1-9]|1[0-2])$/i.test(k)) return k.toUpperCase();
+      const mapByKey = {
+        "Enter": "ENTER", " ": "SPACE", "Backspace": "BACKSPACE", "Tab": "TAB",
+        "Escape": "ESC", "ArrowUp": "UP", "ArrowDown": "DOWN", "ArrowLeft": "LEFT", "ArrowRight": "RIGHT",
+        "PageUp": "PAGEUP", "PageDown": "PAGEDOWN", "Home": "HOME", "End": "END",
+        "Insert": "INSERT", "Delete": "DELETE"
       };
-      return map[k] || null;
+      if (mapByKey[k]) return mapByKey[k];
+
+      // Fallback by physical e.code (handles Korean IME "Process" key)
+      const c = e.code || "";
+      if (/^Key([A-Z])$/.test(c)) return c.slice(3);
+      if (/^Digit([0-9])$/.test(c)) return c.slice(5);
+      if (/^F([1-9]|1[0-2])$/.test(c)) return c;
+      const mapByCode = {
+        "Enter": "ENTER", "Space": "SPACE", "Backspace": "BACKSPACE", "Tab": "TAB",
+        "Escape": "ESC", "ArrowUp": "UP", "ArrowDown": "DOWN", "ArrowLeft": "LEFT", "ArrowRight": "RIGHT",
+        "PageUp": "PAGEUP", "PageDown": "PAGEDOWN", "Home": "HOME", "End": "END",
+        "Insert": "INSERT", "Delete": "DELETE"
+      };
+      return mapByCode[c] || null;
     }
 
     window.addEventListener("keydown", e => {
-      if (!captureTargetKey) return;
+      if (!app.captureTarget) return;
       e.preventDefault();
-      if (e.key === "Escape") {
-        captureTargetKey = null;
-        document.getElementById("captureModal").classList.add("hidden");
+      if (["Control", "Shift", "Alt", "Meta"].includes(e.key)) {
+        const mods = [];
+        if (e.ctrlKey) mods.push("Ctrl");
+        if (e.altKey) mods.push("Alt");
+        if (e.shiftKey) mods.push("Shift");
+        if (e.metaKey) mods.push("Win");
+        document.getElementById("capturePreview").textContent = mods.join(" + ") + " + ...";
         return;
       }
-      const mapped = mapDomKeyToJsm(e);
-      if (mapped) {
-        state.bindings[captureTargetKey] = mapped;
-        state.selectedKey = captureTargetKey;
-        document.getElementById("statusText").textContent = `${BUTTON_META[captureTargetKey]} → ${mapped} 키로 지정됨`;
-        captureTargetKey = null;
-        document.getElementById("captureModal").classList.add("hidden");
-        renderAll();
+      const keyToken = mapSingleKey(e);
+      if (!keyToken) {
+        document.getElementById("capturePreview").textContent = `지원하지 않는 키 (${e.key})`;
+        pendingCapturedCode = null;
+        document.getElementById("btnCaptureApply").disabled = true;
+        return;
       }
+      let modToken = null;
+      if (e.ctrlKey) modToken = "LCONTROL";
+      else if (e.altKey) modToken = "LALT";
+      else if (e.metaKey) modToken = "LWINDOWS";
+      else if (e.shiftKey) modToken = "LSHIFT";
+
+      pendingCapturedCode = modToken ? `${modToken}\\ !${keyToken}\\` : keyToken;
+      document.getElementById("capturePreview").textContent = pendingCapturedCode;
+      document.getElementById("btnCaptureApply").disabled = false;
     });
 
-    document.getElementById("btnCancelCapture").addEventListener("click", () => {
-      captureTargetKey = null;
-      document.getElementById("captureModal").classList.add("hidden");
-    });
-
-    document.getElementById("quickPresetSelect").addEventListener("change", e => {
-      state.bindings[state.selectedKey] = e.target.value;
-      document.getElementById("statusText").textContent = `${BUTTON_META[state.selectedKey]} → ${e.target.value} 로 변경됨`;
-      renderAll();
-    });
-
-    document.getElementById("btnQuickCapture").addEventListener("click", () => {
-      openCaptureModal(state.selectedKey);
-    });
-
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.activeTab = btn.getAttribute("data-tab");
-        renderTabContent();
-      });
-    });
-
-    document.getElementById("btnReset").addEventListener("click", () => {
-      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      document.getElementById("statusText").textContent = "기본값으로 초기화되었습니다.";
-      renderAll();
-    });
-
-    document.getElementById("btnCopyConfig").addEventListener("click", () => {
+    function copyGeneratedCode() {
       const txt = generateConfigText();
-      navigator.clipboard.writeText(txt).then(() => {
-        document.getElementById("statusText").textContent = "✅ 클립보드에 설정 코드가 복사되었습니다!";
-      });
-    });
-
-    document.getElementById("btnOpenFile").addEventListener("click", async () => {
-      if (window.showOpenFilePicker) {
-        try {
-          const [handle] = await window.showOpenFilePicker({
-            types: [{ description: "JoyShockMapper Config", accept: { "text/plain": [".txt"] } }]
-          });
-          currentFileHandle = handle;
-          const file = await handle.getFile();
-          const text = await file.text();
-          parseConfigText(text);
-          document.getElementById("fileNameBadge").textContent = file.name;
-          document.getElementById("statusText").textContent = `📂 [${file.name}] 설정을 불러왔습니다.`;
-          renderAll();
-          return;
-        } catch (err) {
-          if (err.name === "AbortError") return;
-        }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => {
+          document.getElementById("statusText").textContent = "설정 코드가 클립보드에 복사되었습니다.";
+        }).catch(() => {
+          document.getElementById("statusText").textContent = "[실시간 설정 코드] 탭에서 텍스트를 직접 복사하세요.";
+        });
       }
-      document.getElementById("fileInputFallback").click();
-    });
+    }
 
-    document.getElementById("fileInputFallback").addEventListener("change", async e => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const text = await file.text();
-      parseConfigText(text);
-      document.getElementById("fileNameBadge").textContent = file.name;
-      document.getElementById("statusText").textContent = `📂 [${file.name}] 설정을 불러왔습니다.`;
-      renderAll();
-    });
-
-    document.getElementById("btnSaveFile").addEventListener("click", async () => {
+    async function saveConfigToFile(promptIfNeeded) {
       const content = generateConfigText();
+      const targetName = app.state.fileName;
       if (window.showSaveFilePicker) {
         try {
-          const handle = currentFileHandle || await window.showSaveFilePicker({
-            suggestedName: "JoyCon_Individual_Hybrid.txt",
-            types: [{ description: "JoyShockMapper Config", accept: { "text/plain": [".txt"] } }]
-          });
-          currentFileHandle = handle;
-          const writable = await handle.createWritable();
-          await writable.write(content);
-          await writable.close();
-          document.getElementById("fileNameBadge").textContent = handle.name;
-          document.getElementById("statusText").textContent = `💾 [${handle.name}] 파일에 성공적으로 저장되었습니다!`;
-          return;
+          let handle = app.handlesByProfile[app.profileId];
+          if (!handle && promptIfNeeded) {
+            handle = await window.showSaveFilePicker({
+              suggestedName: targetName,
+              types: [{ description: "JoyShockMapper Config", accept: { "text/plain": [".txt"] } }]
+            });
+            app.handlesByProfile[app.profileId] = handle;
+          }
+          if (handle) {
+            const writable = await handle.createWritable();
+            await writable.write(content);
+            await writable.close();
+            app.state.fileName = handle.name;
+            setDirty(false);
+            syncProfileUI();
+            document.getElementById("statusText").textContent = `[${handle.name}] 파일에 성공적으로 저장되었습니다.`;
+            return true;
+          }
         } catch (err) {
-          if (err.name === "AbortError") return;
+          if (err && err.name === "AbortError") return false;
         }
       }
+      if (!promptIfNeeded) return false;
       const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "JoyCon_Individual_Hybrid.txt";
+      a.download = targetName;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      document.getElementById("statusText").textContent = "💾 JoyCon_Individual_Hybrid.txt 파일 다운로드가 시작되었습니다.";
-    });
-
-    const BRIDGE_URL = "http://127.0.0.1:18970";
+      setDirty(false);
+      document.getElementById("statusText").textContent = `${targetName} 파일 다운로드가 시작되었습니다.`;
+      return true;
+    }
 
     function updateEngineBadge(running, msg) {
-      const dot = document.getElementById("engineStatusDot");
+      app.engineRunning = Boolean(running);
+      const badge = document.getElementById("engineStatusBadge");
       const txt = document.getElementById("engineStatusText");
-      if (running) {
-        dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
-        txt.textContent = msg || "마우스 실행 중 (JoyShockMapper)";
-      } else {
-        dot.className = "w-2 h-2 rounded-full bg-slate-400";
-        txt.textContent = msg || "대기 중 (실행 버튼을 누르세요)";
-      }
+      badge.classList.toggle("running", app.engineRunning);
+      txt.textContent = msg || (app.engineRunning ? "실행 중 (SDL2)" : "대기 중");
+    }
+
+    function updateBridgeBadge(online) {
+      app.bridgeOnline = online;
+      const b = document.getElementById("bridgeBadge");
+      const t = document.getElementById("bridgeStatusText");
+      b.classList.toggle("online", online);
+      t.textContent = online ? "엔진 브리지 연결됨" : "로컬 파일 모드";
     }
 
     async function checkEngineStatus() {
@@ -1153,78 +2583,196 @@
         const res = await fetch(`${BRIDGE_URL}/api/status`);
         if (res.ok) {
           const data = await res.json();
-          updateEngineBadge(data.running);
+          updateBridgeBadge(true);
+          updateEngineBadge(data.running, data.running ? "실행 중 (SDL2)" : "대기 중");
+          return;
         }
       } catch (e) {}
+      updateBridgeBadge(false);
     }
 
-    document.getElementById("btnRunHybrid").addEventListener("click", async () => {
+    // Event bindings
+    document.getElementById("btnUiTheme").addEventListener("click", () => {
+      app.uiTheme = app.uiTheme === "dark" ? "light" : "dark";
+      applyUiTheme();
+      saveToLocalStorage();
+    });
+
+    document.querySelectorAll(".profile-tab").forEach(btn => {
+      btn.addEventListener("click", () => switchProfile(btn.dataset.profile));
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        app.activeTab = btn.dataset.tab;
+        renderTabBody();
+      });
+    });
+
+    document.querySelectorAll(".svg-jc-btn").forEach(btn => {
+      btn.addEventListener("click", () => selectButton(btn.dataset.k));
+    });
+
+    document.getElementById("layerBaseBtn").addEventListener("click", () => {
+      app.layer = "base";
+      syncLayerToolbar();
+      if (app.selectedKey.includes(",")) app.selectedKey = app.selectedKey.split(",")[1];
+      renderAll();
+    });
+
+    document.getElementById("layerChordBtn").addEventListener("click", () => {
+      app.layer = "chord";
+      syncLayerToolbar();
+      if (!app.selectedKey.includes(",")) {
+        const chordCandidate = RIGHT_CHORD_KEYS.find(c => c.endsWith("," + app.selectedKey)) || LEFT_CHORD_KEYS.find(c => c.endsWith("," + app.selectedKey)) || "RSR,N";
+        app.selectedKey = chordCandidate;
+        app.mapFilter = "CHORD";
+      }
+      renderAll();
+    });
+
+    document.getElementById("themeNeonBtn").addEventListener("click", () => {
+      app.shell = "neon";
+      updateJoyConVisual();
+      saveToLocalStorage();
+    });
+
+    document.getElementById("themeGrayBtn").addEventListener("click", () => {
+      app.shell = "gray";
+      updateJoyConVisual();
+      saveToLocalStorage();
+    });
+
+    document.getElementById("chkMirrorSync").addEventListener("change", e => {
+      app.mirrorSync = e.target.checked;
+      saveToLocalStorage();
+      renderAll();
+    });
+
+    document.getElementById("quickPresetSelect").addEventListener("change", e => {
+      updateBinding(app.selectedKey, e.target.value);
+    });
+
+    document.getElementById("btnToggleSplit").addEventListener("click", () => {
+      app.splitEditorOpen = !app.splitEditorOpen;
+      renderInspector();
+    });
+
+    const applySplit = () => {
+      const t = document.getElementById("selTapAction").value;
+      const h = document.getElementById("selHoldAction").value;
+      const combined = (h === "NONE") ? t : `${t} ${h}`;
+      updateBinding(app.selectedKey, combined);
+    };
+    document.getElementById("selTapAction").addEventListener("change", applySplit);
+    document.getElementById("selHoldAction").addEventListener("change", applySplit);
+
+    document.getElementById("btnJumpSens").addEventListener("click", () => {
+      app.activeTab = "sens";
+      renderTabBody();
+    });
+
+    document.getElementById("btnOpenCapture").addEventListener("click", () => openCaptureModal(app.selectedKey));
+    document.getElementById("btnCaptureCancel").addEventListener("click", closeCaptureModal);
+    document.getElementById("btnCaptureApply").addEventListener("click", () => {
+      if (pendingCapturedCode && app.captureTarget) {
+        updateBinding(app.captureTarget, pendingCapturedCode);
+      }
+      closeCaptureModal();
+    });
+
+    document.getElementById("btnReset").addEventListener("click", resetCurrentProfile);
+    document.getElementById("btnCopy").addEventListener("click", copyGeneratedCode);
+    document.getElementById("btnSave").addEventListener("click", () => saveConfigToFile(true));
+
+    document.getElementById("btnApplyRun").addEventListener("click", async () => {
       const content = generateConfigText();
-      try {
-        const res = await fetch(`${BRIDGE_URL}/api/apply`, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: content
-        });
-        if (res.ok) {
-          updateEngineBadge(true, "모드1 (하이브리드) 실행 중");
-          document.getElementById("statusText").textContent = "🚀 설정을 저장하고 조이콘 마우스(기본 하이브리드 모드)를 즉시 실행했습니다!";
-          return;
+      if (app.profileId === "hybrid") {
+        try {
+          const res = await fetch(`${BRIDGE_URL}/api/apply`, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: content
+          });
+          if (res.ok) {
+            setDirty(false);
+            updateBridgeBadge(true);
+            updateEngineBadge(true, "모드 1 실행 중");
+            document.getElementById("statusText").textContent = "JoyCon_Individual_Hybrid.txt 저장 후 SDL2 마우스 엔진을 실행했습니다.";
+            return;
+          }
+        } catch (e) {}
+      } else {
+        if (app.dirtyByProfile[app.profileId]) {
+          await saveConfigToFile(true);
         }
-      } catch (e) {}
-      window.location.href = "joycon-remote://run/hybrid";
-      updateEngineBadge(true, "모드1 (하이브리드) 실행 요청됨");
-      document.getElementById("statusText").textContent = "🚀 조이콘 마우스(하이브리드 모드) 실행을 요청했습니다.";
+        try {
+          const res = await fetch(`${BRIDGE_URL}/api/run?mode=${encodeURIComponent(app.profileId)}`);
+          if (res.ok) {
+            updateBridgeBadge(true);
+            const labelMap = { gyroscroll: "모드 2 실행 중", stickonly: "모드 3 실행 중" };
+            updateEngineBadge(true, labelMap[app.profileId] || "실행 중");
+            document.getElementById("statusText").textContent = `${app.state.fileName} 프로필로 SDL2 마우스 엔진을 실행했습니다.`;
+            return;
+          }
+        } catch (e) {}
+      }
+
+      if (app.dirtyByProfile[app.profileId] && app.profileId === "hybrid") {
+        await saveConfigToFile(true);
+      }
+      window.location.href = `joycon-remote://run/${app.profileId}`;
+      updateEngineBadge(true, `${app.profileId === "hybrid" ? "모드 1" : app.profileId === "gyroscroll" ? "모드 2" : "모드 3"} 실행 요청`);
+      document.getElementById("statusText").textContent = `${app.state.fileName} 실행을 요청했습니다.`;
     });
 
-    document.getElementById("btnRunGyroScroll").addEventListener("click", async () => {
-      try {
-        const res = await fetch(`${BRIDGE_URL}/api/run?mode=gyroscroll`);
-        if (res.ok) {
-          updateEngineBadge(true, "모드2 (자이로+스틱스크롤) 실행 중");
-          document.getElementById("statusText").textContent = "🎯 모드2 (자이로 포인터 + 스틱 스크롤)로 조이콘 마우스를 실행했습니다!";
-          return;
-        }
-      } catch (e) {}
-      window.location.href = "joycon-remote://run/gyroscroll";
-      updateEngineBadge(true, "모드2 실행 요청됨");
-      document.getElementById("statusText").textContent = "🎯 모드2 (자이로 포인터 + 스틱 스크롤) 실행을 요청했습니다.";
-    });
-
-    document.getElementById("btnRunStickOnly").addEventListener("click", async () => {
-      try {
-        const res = await fetch(`${BRIDGE_URL}/api/run?mode=stickonly`);
-        if (res.ok) {
-          updateEngineBadge(true, "모드3 (스틱전용) 실행 중");
-          document.getElementById("statusText").textContent = "🕹️ 모드3 (아날로그 스틱 전용)으로 조이콘 마우스를 실행했습니다!";
-          return;
-        }
-      } catch (e) {}
-      window.location.href = "joycon-remote://run/stickonly";
-      updateEngineBadge(true, "모드3 실행 요청됨");
-      document.getElementById("statusText").textContent = "🕹️ 모드3 (스틱 전용) 실행을 요청했습니다.";
-    });
-
-    document.getElementById("btnStopJsm").addEventListener("click", async () => {
+    document.getElementById("btnStop").addEventListener("click", async () => {
       try {
         const res = await fetch(`${BRIDGE_URL}/api/stop`);
         if (res.ok) {
+          updateBridgeBadge(true);
           updateEngineBadge(false, "마우스 종료됨");
-          document.getElementById("statusText").textContent = "⏹ 실행 중인 조이콘 마우스(JoyShockMapper)를 종료했습니다.";
+          document.getElementById("statusText").textContent = "실행 중인 조이콘 마우스(SDL2 엔진)를 종료했습니다.";
           return;
         }
       } catch (e) {}
       window.location.href = "joycon-remote://stop";
       updateEngineBadge(false, "마우스 종료 요청됨");
-      document.getElementById("statusText").textContent = "⏹ 조이콘 마우스 종료를 요청했습니다.";
+      document.getElementById("statusText").textContent = "조이콘 마우스 종료를 요청했습니다.";
     });
 
-    function renderAll() {
-      updateJoyConHighlight();
-      renderQuickEditor();
-      renderTabContent();
-    }
+    document.getElementById("btnOpen").addEventListener("click", async () => {
+      if (window.showOpenFilePicker) {
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            types: [{ description: "JoyShockMapper Config", accept: { "text/plain": [".txt"] } }]
+          });
+          const file = await handle.getFile();
+          const text = await file.text();
+          parseConfigText(text, file.name);
+          app.handlesByProfile[app.profileId] = handle;
+          document.getElementById("statusText").textContent = `[${file.name}] 설정을 불러왔습니다.`;
+          renderAll();
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      document.getElementById("fileInput").click();
+    });
 
+    document.getElementById("fileInput").addEventListener("change", async e => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const text = await f.text();
+      parseConfigText(text, f.name);
+      document.getElementById("statusText").textContent = `[${f.name}] 설정을 불러왔습니다.`;
+      renderAll();
+      e.target.value = "";
+    });
+
+    loadFromLocalStorage();
+    applyUiTheme();
     renderAll();
     checkEngineStatus();
     setInterval(checkEngineStatus, 3000);
